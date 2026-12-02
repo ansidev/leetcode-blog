@@ -32,7 +32,12 @@
   @apply transition duration-150 ease-in w-full max-w-5xl;
   @apply prose-a:no-underline prose-a:break-words;
   & :is(:where(a):not(:where([class~='not-prose'] *))) {
-    @extend %link;
+    text-decoration: none;
+    color: var(--color-style-link-text);
+
+    &:hover {
+      color: var(--color-style-link-hover-text);
+    }
   }
 
   li:has(> a.new) {
