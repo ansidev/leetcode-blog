@@ -5,7 +5,6 @@ import sitemap from '@astrojs/sitemap'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'astro/config'
 import compress from 'astro-compress'
-import purgecss from 'astro-purgecss'
 
 import { loadEnv } from './dotenv.config'
 
@@ -28,7 +27,6 @@ export default defineConfig({
       },
     }),
     sitemap(),
-    purgecss(),
     compress(),
   ],
   vite: {

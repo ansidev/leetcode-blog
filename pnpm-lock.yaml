@@ -32,9 +32,6 @@ importers:
       astro-compress:
         specifier: ^2.2.2
         version: 2.4.4(@types/node@26.6.11)(jiti@2.7.0)(rollup@4.69.2)(sass-embedded@1.108.2)(sass@1.108.2)(supports-color@7.2.0)(tsx@4.23.15)(yaml@2.9.1)
-      astro-purgecss:
-        specifier: ^6.0.0
-        version: 6.0.1(astro@6.4.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(rollup@4.69.2)(sass-embedded@1.108.2)(sass@1.108.2)(supports-color@7.2.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(purgecss@8.0.0)
       postcss:
         specifier: ^8.5.3
         version: 8.5.34
@@ -1828,12 +1825,6 @@ packages:
     resolution: {integrity: sha512-+QDcgc7e+au6EZ0YjMmRRjNoQo5bDMlaR45aWDoFsuxQTCM9qmCHRoiKJPELgckJ8Wmr7vcfpa9eCDHBFh6G4w==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
-  astro-purgecss@6.0.1:
-    resolution: {integrity: sha512-R+0twl4sGaiOlreLYI0Zel/cHcCW3SUqD7PIcY0l/YSE8JsrC2r/s6x60F3jJeUskXZlUiyljG1BxtvveslVyA==}
-    peerDependencies:
-      astro: ^6.0.0
-      purgecss: ^8.0.0
-
   astro@6.4.8:
     resolution: {integrity: sha512-KK5lX90uU9EeVaTjINyj3sy9/NFXVa59aowaqbWBDDKLXZh4rr7GwIaCFYVetE22MJtsCNFerQXn0vlCLmpP/Q==}
     engines: {node: '>=22.12.0', npm: '>=9.6.5', pnpm: '>=7.1.0'}
@@ -1995,10 +1986,6 @@ packages:
   commander@11.1.0:
     resolution: {integrity: sha512-yPVavfyCcRhmorC7rWlkHn15b4wDVgVmBA7kV4QVBsF7kv/9TKJAbAXVTxvTnwP8HHKjRCJDClKbciiYS7p0DQ==}
     engines: {node: '>=16'}
-
-  commander@12.1.0:
-    resolution: {integrity: sha512-Vw8qHK3bZM9y/P10u3Vib8o/DdkvA2OtPtZvD871QKjy74Wj1WSKFILMPRPSdUSx5RFK1arlJzEtA4PkFgnbuA==}
-    engines: {node: '>=18'}
 
   commander@15.1.0:
     resolution: {integrity: sha512-cgnQ88TRrWcC7pVq46RzJVRMktu3W2RcbnoidnfBsl1bmDCBwJS/udcIZpKoCrbAYYaCqsz1yZCVIgbIaU3ddQ==}
@@ -3237,10 +3224,6 @@ packages:
   punycode@2.3.1:
     resolution: {integrity: sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==}
     engines: {node: '>=6'}
-
-  purgecss@8.0.0:
-    resolution: {integrity: sha512-QFJyps9y5oHeXnNA3Ql1EaAqWBivNwQn19Pw1lt9RxfB+4e+bIyqCyuombk79D6Fxe+lPXggVfI1WtRGEBwgbQ==}
-    hasBin: true
 
   qified@0.10.1:
     resolution: {integrity: sha512-+Owyggi9IxT1ePKGafcI87ubSmxol6smwJ+RAHDQlx9+9cPwFWDiKFFCPuWhr9ignlGpZ9vDQLw67N4dcTVFEA==}
@@ -5567,11 +5550,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  astro-purgecss@6.0.1(astro@6.4.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(rollup@4.69.2)(sass-embedded@1.108.2)(sass@1.108.2)(supports-color@7.2.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(purgecss@8.0.0):
-    dependencies:
-      astro: 6.4.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(rollup@4.69.2)(sass-embedded@1.108.2)(sass@1.108.2)(supports-color@7.2.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
-      purgecss: 8.0.0
-
   astro@6.4.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(rollup@4.69.2)(sass-embedded@1.108.2)(sass@1.108.2)(supports-color@7.2.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1):
     dependencies:
       '@astrojs/compiler': 4.0.0
@@ -5799,8 +5777,6 @@ snapshots:
   commander@10.0.1: {}
 
   commander@11.1.0: {}
-
-  commander@12.1.0: {}
 
   commander@15.1.0: {}
 
@@ -7290,13 +7266,6 @@ snapshots:
   property-information@7.2.0: {}
 
   punycode@2.3.1: {}
-
-  purgecss@8.0.0:
-    dependencies:
-      commander: 12.1.0
-      fast-glob: 3.3.3
-      postcss: 8.5.34
-      postcss-selector-parser: 7.2.1
 
   qified@0.10.1:
     dependencies:
