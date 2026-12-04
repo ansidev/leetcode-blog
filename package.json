@@ -43,7 +43,7 @@
     "@types/node": "^26.0.0",
     "@typescript-eslint/parser": "^8.0.0",
     "commander": "^15.0.0",
-    "commitizen": "^4.3.0",
+    "commitizen": "^5.0.0",
     "dayjs": "^1.11.10",
     "dotenv": "^18.0.0",
     "eslint": "^10.0.0",
