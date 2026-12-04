@@ -45,7 +45,7 @@
     "commander": "^14.0.0",
     "commitizen": "^4.3.0",
     "dayjs": "^1.11.10",
-    "dotenv": "^17.0.0",
+    "dotenv": "^18.0.0",
     "eslint": "^10.0.0",
     "eslint-plugin-astro": "^1.0.3",
     "eslint-plugin-simple-import-sort": "^13.0.0",
