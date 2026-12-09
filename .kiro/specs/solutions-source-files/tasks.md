@@ -1,0 +1,71 @@
+# Implementation Plan: solutions-source-files
+
+- [ ] 1. Create `public/leetcode-solutions/` directory structure and README convention document
+  - Repository contains directory `public/leetcode-solutions/`
+  - Repository contains `public/leetcode-solutions/README.md` documenting the layout pattern (`<identifier>/<identifier>.<ext>`), naming rules (identifier equals article slug `<NNNN>-<title-slug>`), extension mapping (Go `.go`, Java `.java`, Python `.py`), and seed scope (one solution file per language each problem actually implements)
+  - No solution files sit at the root of `public/leetcode-solutions/` other than `README.md`
+  - `_Requirements: 2.1, 2.2, 2.3, 5.3`
+- [ ] 2. Seed solution files for existing sample problems
+- [ ] 2.1 (P) Add Go solution file for problem 0003 (longest substring without repeating characters)
+  - Directory `public/leetcode-solutions/0003-longest-substring-without-repeating-characters/` exists
+  - File `0003-longest-substring-without-repeating-characters.go` exists inside that directory and contains the Go implementation embedded in the corresponding article
+  - Task creates new files only within its own problem directory; no shared files with other seed tasks
+  - `_Boundary: Solutions Source Store`
+  - `_Requirements: 1.1, 1.2, 3.1, 3.2, 3.4`
+- [ ] 2.2 (P) Add Go solution file for problem 0008 (string to integer atoi)
+  - Directory `public/leetcode-solutions/0008-string-to-integer-atoi/` exists
+  - File `0008-string-to-integer-atoi.go` exists inside that directory and contains the Go implementation embedded in the corresponding article
+  - Task creates new files only within its own problem directory; no shared files with other seed tasks
+  - `_Boundary: Solutions Source Store`
+  - `_Requirements: 1.1, 1.2, 3.1, 3.2, 3.4`
+- [ ] 2.3 (P) Add Go solution file for problem 0053 (maximum subarray)
+  - Directory `public/leetcode-solutions/0053-maximum-subarray/` exists
+  - File `0053-maximum-subarray.go` exists inside that directory and contains the Go implementation embedded in the corresponding article
+  - Task creates new files only within its own problem directory; no shared files with other seed tasks
+  - `_Boundary: Solutions Source Store`
+  - `_Requirements: 1.1, 1.2, 3.1, 3.2, 3.4`
+- [ ] 2.4 (P) Add Go solution file for problem 0231 (power of two)
+  - Directory `public/leetcode-solutions/0231-power-of-two/` exists
+  - File `0231-power-of-two.go` exists inside that directory and contains the Go implementation embedded in the corresponding article
+  - Task creates new files only within its own problem directory; no shared files with other seed tasks
+  - `_Boundary: Solutions Source Store`
+  - `_Requirements: 1.1, 1.2, 3.1, 3.2, 3.4`
+- [ ] 2.5 (P) Add Go solution file for problem 0628 (maximum product of three numbers)
+  - Directory `public/leetcode-solutions/0628-maximum-product-of-three-numbers/` exists
+  - File `0628-maximum-product-of-three-numbers.go` exists inside that directory and contains the Go implementation embedded in the corresponding article
+  - Task creates new files only within its own problem directory; no shared files with other seed tasks
+  - `_Boundary: Solutions Source Store`
+  - `_Requirements: 1.1, 1.2, 3.1, 3.2, 3.4`
+- [ ] 2.6 (P) Add Go solution file for problem 2400 (number of ways to reach a position after exactly k steps)
+  - Directory `public/leetcode-solutions/2400-number-of-ways-to-reach-a-position-after-exactly-k-steps/` exists
+  - File `2400-number-of-ways-to-reach-a-position-after-exactly-k-steps.go` exists inside that directory and contains the Go implementation embedded in the corresponding article
+  - Task creates new files only within its own problem directory; no shared files with other seed tasks
+  - `_Boundary: Solutions Source Store`
+  - `_Requirements: 1.1, 1.2, 3.1, 3.2, 3.4`
+- [ ] 2.7 (P) Add Go solution file for problem 2468 (split message based on limit)
+  - Directory `public/leetcode-solutions/2468-split-message-based-on-limit/` exists
+  - File `2468-split-message-based-on-limit.go` exists inside that directory and contains the Go implementation embedded in the corresponding article
+  - Task creates new files only within its own problem directory; no shared files with other seed tasks
+  - `_Boundary: Solutions Source Store`
+  - `_Requirements: 1.1, 1.2, 3.1, 3.2, 3.4`
+- [ ] 3. Validate store layout, seed coverage, and static serving
+- [ ] 3.1 Verify directory layout and naming convention
+  - Every seeded problem directory under `public/leetcode-solutions/` is named by its article identifier (`<NNNN>-<title-slug>`)
+  - Every solution file inside a problem directory is named `<identifier>.go`
+  - No solution files sit at the root of `public/leetcode-solutions/` other than `README.md`
+  - No `.java` or `.py` files exist anywhere under `public/leetcode-solutions/` (only implemented languages are seeded)
+  - Any discrepancy between the README convention and the committed directory structure is reported for correction
+  - `_Requirements: 1.1, 1.3, 2.1, 3.3, 5.4`
+- [ ] 3.2 Verify seeded implementations match article code fences
+  - For each seeded problem, the committed `.go` file matches the Go code embedded in the corresponding article under `src/content/leetcode-solutions/`
+  - `_Requirements: 3.2, 3.4`
+- [ ] 3.3 Verify static serving contract via local build
+  - `pnpm build` completes successfully
+  - Build output contains `public/leetcode-solutions/` files verbatim
+  - Requesting `/leetcode-solutions/<id>/<id>.go` for a seeded problem returns HTTP 200 with a plain-text content type
+  - Requesting a missing language file returns the standard not-found response
+  - `_Requirements: 4.1, 4.2, 4.3, 4.4`
+- [ ]* 3.4 Verify extensibility: add a language file and a new problem directory without restructuring
+  - Temporarily add `<id>.java` to an existing problem directory, confirm existing files are unaffected, then remove the temporary file
+  - Temporarily add a new `<new-id>/` directory containing a solution file, confirm existing structure is unaffected, then remove the temporary directory
+  - `_Requirements: 5.1, 5.2`
