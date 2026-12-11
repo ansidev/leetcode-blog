@@ -16,7 +16,8 @@ export interface SolutionCodeTab {
   readonly highlightedHtml: string
 }
 
-export interface SolutionCodeTabsProps {
-  readonly tabs: readonly SolutionCodeTab[]
+export interface CodeTabsProps {
+  /** Resolved tabs, serialized by the Astro entry point before crossing the island boundary. */
+  readonly tabsJson: string
   readonly identifier: string
 }

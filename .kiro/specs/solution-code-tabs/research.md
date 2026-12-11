@@ -130,7 +130,7 @@ Key findings that shaped the design:
 ## Design Decisions
 
 - **Composition root is the page, not the component.** `src/pages/[slug].astro` resolves each
-  problem's implementations; `SolutionCodeTabs.vue` is purely presentational. Keeps 6.1/6.7 in build
+  problem's implementations; `CodeTabs.vue` is purely presentational. Keeps 6.1/6.7 in build
   code and the island free of filesystem access.
 - **Highlighting happens at build time and is carried as derived data.** The resolver returns the
   untransformed contract (`lang`, `label`, `ext`, `content`) plus `highlightedHtml`; the component

@@ -35,9 +35,9 @@ declaration, and the page that renders posts).
   - The highlighter configuration and the theme variable namespace the highlighted markup depends on
     (`src/styles/code_tokens.css`).
   - The viewer's markup, tab state, keyboard behavior, ARIA wiring, and theme-aware chrome
-    (`src/components/SolutionCodeTabs.vue`).
+    (`src/components/CodeTabs.vue`).
   - The inline authoring entry point that resolves a post's tabs and mounts the viewer where the
-    author placed it (`src/components/post/SolutionCodeTabs.astro`).
+    author placed it (`src/components/post/CodeTabs.astro`).
   - The build-time tooling that lets `.vue` participate in the existing gates: Vue integration,
     ESLint flat config for `.vue`, and the ambient `*.vue` declaration.
 - **Does not own**:
@@ -127,7 +127,7 @@ graph TB
     Resolver[Solutions resolver]
     Highlighter[Shiki highlighter]
     Tokens[Theme token stylesheet]
-    Viewer[SolutionCodeTabs island]
+    Viewer[CodeTabs island]
     Build[Static build output]
     Reader[Reader in the browser]
 
@@ -165,7 +165,7 @@ change.
 | --- | --- | --- | --- | --- | --- |
 | Solution Tabs Types | types | Shared, runtime-free contract between resolver and viewer | 6.2 | none | Type |
 | Solutions Resolver | build-time util | Turn a problem identifier into an ordered, highlighted tab array | 1.2, 5.3, 6.1–6.7 | store (P0), Shiki (P0) | Service |
-| SolutionCodeTabs | component | ARIA tab set, keyboard switching, one visible panel | 1.1, 1.3–1.7, 2.1–2.7, 3.1–3.5, 4.1–4.4, 5.1–5.2, 5.4, 7.1–7.3 | types (P0), Tailwind (P1) | State |
+| CodeTabs | component | ARIA tab set, keyboard switching, one visible panel | 1.1, 1.3–1.7, 2.1–2.7, 3.1–3.5, 4.1–4.4, 5.1–5.2, 5.4, 7.1–7.3 | types (P0), Tailwind (P1) | State |
 | Code Token Palette | style | `--shiki-*` values per theme class | 3.2, 4.1, 4.2 | theme classes (P1) | State |
 | Slug Page Composition | page | Opt-in detection, resolution, island render | 5.4, 6.1, 6.7, 7.2–7.4 | resolver (P0), content collection (P0) | Service |
 
@@ -194,7 +194,7 @@ change.
     readonly highlightedHtml: string
   }
 
-  export interface SolutionCodeTabsProps {
+  export interface CodeTabsProps {
     readonly tabs: readonly SolutionCodeTab[]
     readonly identifier: string
   }
@@ -235,11 +235,11 @@ change.
     build (8.3).
 - **Location**: `src/utils/solutions.ts`
 
-### SolutionCodeTabs
+### CodeTabs
 
 - **Responsibility**: Present the supplied tabs as one ARIA tab set with exactly one visible
   implementation panel, and own nothing but the selected tab index.
-- **Interface** (`src/components/SolutionCodeTabs.vue`): props `SolutionCodeTabsProps`; no emits, no
+- **Interface** (`src/components/CodeTabs.vue`): props `CodeTabsProps`; no emits, no
   slots, no injected state.
   - `tabs.length === 0` renders no DOM at all — no tab list, no placeholder, no reserved space (5.1).
     Because nothing is rendered, no island is emitted and no client script loads.
@@ -260,7 +260,7 @@ change.
     nodes are the source unchanged (3.1, 3.2, 3.5).
   - Root carries `not-prose`; internal layout does not inherit `.prose` paragraph, inline-code, or
     `pre` rules (4.3, 4.4).
-- **Location**: `src/components/SolutionCodeTabs.vue`
+- **Location**: `src/components/CodeTabs.vue`
 
 ### Code Token Palette
 
@@ -283,18 +283,18 @@ change.
 
 - **Responsibility**: Give authors one inline component that resolves and mounts the viewer at the
   exact position they choose in the article.
-- **Interface** (`src/components/post/SolutionCodeTabs.astro`): takes `identifier: string`, calls
+- **Interface** (`src/components/post/CodeTabs.astro`): takes `identifier: string`, calls
   `await resolveSolutionTabs(identifier)`, and renders
-  `<SolutionCodeTabs.vue client:visible tabs-json={tabsJson} identifier={identifier} />` only when at
+  `<CodeTabs.vue client:visible tabs-json={tabsJson} identifier={identifier} />` only when at
   least one tab resolved.
-  - Authors write `<SolutionCodeTabs identifier="0231-power-of-two" />` on its own line in an `.mdx`
+  - Authors write `<CodeTabs identifier="0231-power-of-two" />` on its own line in an `.mdx`
     post body; the published page presents the viewer there, between the surrounding article blocks
     (7.3, 7.4).
   - A problem with no implementations renders nothing at that position; the surrounding article is
     untouched (5.1, 5.4).
   - Tabs are resolved once per page at build time and handed to the island as a JSON string, which
     keeps the island independent of Astro's prop shapes (7.1, 7.2).
-- **Location**: `src/components/post/SolutionCodeTabs.astro`
+- **Location**: `src/components/post/CodeTabs.astro`
 
 ### Slug Page Composition
 
@@ -336,7 +336,7 @@ sequenceDiagram
     participant Viewer as Viewer island
     participant Output as Static output
 
-    Mdx->>Entry: <SolutionCodeTabs identifier="…" />
+    Mdx->>Entry: <CodeTabs identifier="…" />
     Entry->>Resolver: resolve tabs for identifier
     Resolver->>Store: read directory
     Store-->>Resolver: filenames
@@ -378,8 +378,8 @@ survives (4.2).
 | --- | --- | --- |
 | `src/types/solution.ts` | create | Runtime-free contract: language union, descriptor, tab, props types |
 | `src/utils/solutions.ts` | create | Build-time resolver: language table, store read, filter/order, blank skip, Shiki highlighting |
-| `src/components/SolutionCodeTabs.vue` | create | Presentational ARIA tab set with keyboard switching and one visible panel |
-| `src/components/post/SolutionCodeTabs.astro` | create | Authoring entry point: resolve tabs at build time, mount the island where the author placed it |
+| `src/components/CodeTabs.vue` | create | Presentational ARIA tab set with keyboard switching and one visible panel |
+| `src/components/post/CodeTabs.astro` | create | Authoring entry point: resolve tabs at build time, mount the island where the author placed it |
 | `src/styles/code_tokens.css` | create | `--shiki-*` token palette per theme class |
 | `src/styles/base.css` | modify | Import `code_tokens.css` after `theme.css` |
 | `src/pages/[slug].astro` | modify | Drop the sentinel branch; render content and post footer only |
@@ -441,30 +441,30 @@ verified and why it matters.
 
 | Requirement | Component / Decision |
 | --- | --- |
-| 1.1 | SolutionCodeTabs — all panels rendered, inactive `hidden` |
+| 1.1 | CodeTabs — all panels rendered, inactive `hidden` |
 | 1.2 | Solutions Resolver — `SUPPORTED_LANGUAGES` order |
-| 1.3 | SolutionCodeTabs — selection swaps which panel is `hidden` |
-| 1.4 | SolutionCodeTabs — state-only selection, no navigation or reload |
+| 1.3 | CodeTabs — selection swaps which panel is `hidden` |
+| 1.4 | CodeTabs — state-only selection, no navigation or reload |
 | 1.5 | Solutions Resolver — exact `<identifier>.<ext>` match admits one file per language |
-| 1.6 | SolutionCodeTabs — initial selected index `0` |
-| 1.7 | SolutionCodeTabs + Solutions Resolver — `label` from the descriptor table, rendered on each tab |
-| 2.1 | SolutionCodeTabs — `role="tablist"` with accessible name; `role="tab"` per language |
-| 2.2 | SolutionCodeTabs — `aria-controls` / `aria-labelledby` pair derived from `identifier` + language |
-| 2.3 | SolutionCodeTabs — roving `tabindex`, selected tab is the single tab-list stop |
-| 2.4 | SolutionCodeTabs — Left/Right/Home/End handlers with automatic activation |
-| 2.5 | SolutionCodeTabs — one selection path shared by pointer and keyboard |
-| 2.6 | SolutionCodeTabs — border/underline plus `aria-selected`, never color alone |
-| 2.7 | SolutionCodeTabs — distinct `:focus-visible` outline |
-| 3.1 | Solutions Resolver passes source unmodified; SolutionCodeTabs renders it as text nodes |
+| 1.6 | CodeTabs — initial selected index `0` |
+| 1.7 | CodeTabs + Solutions Resolver — `label` from the descriptor table, rendered on each tab |
+| 2.1 | CodeTabs — `role="tablist"` with accessible name; `role="tab"` per language |
+| 2.2 | CodeTabs — `aria-controls` / `aria-labelledby` pair derived from `identifier` + language |
+| 2.3 | CodeTabs — roving `tabindex`, selected tab is the single tab-list stop |
+| 2.4 | CodeTabs — Left/Right/Home/End handlers with automatic activation |
+| 2.5 | CodeTabs — one selection path shared by pointer and keyboard |
+| 2.6 | CodeTabs — border/underline plus `aria-selected`, never color alone |
+| 2.7 | CodeTabs — distinct `:focus-visible` outline |
+| 3.1 | Solutions Resolver passes source unmodified; CodeTabs renders it as text nodes |
 | 3.2 | Solutions Resolver — Shiki `createCssVariablesTheme` for go/java/python |
-| 3.3 | SolutionCodeTabs — panel is a horizontal scroll container with `tabindex="0"` |
-| 3.4 | SolutionCodeTabs — overflow contained by the panel, not the article |
-| 3.5 | Solutions Resolver produces `<pre><code>`; SolutionCodeTabs renders it verbatim |
+| 3.3 | CodeTabs — panel is a horizontal scroll container with `tabindex="0"` |
+| 3.4 | CodeTabs — overflow contained by the panel, not the article |
+| 3.5 | Solutions Resolver produces `<pre><code>`; CodeTabs renders it verbatim |
 | 4.1 | Code Token Palette — `--shiki-*` per theme; tab chrome via existing `--color-style-*` |
 | 4.2 | Code Token Palette + class-on-root theming — recolors by cascade, no state reset |
-| 4.3 | SolutionCodeTabs — `not-prose` root, no prose rules consumed |
-| 4.4 | SolutionCodeTabs — internal layout does not inherit prose paragraph/inline-code/`pre` rules |
-| 5.1 | SolutionCodeTabs — empty `tabs` renders no DOM and no island |
+| 4.3 | CodeTabs — `not-prose` root, no prose rules consumed |
+| 4.4 | CodeTabs — internal layout does not inherit prose paragraph/inline-code/`pre` rules |
+| 5.1 | CodeTabs — empty `tabs` renders no DOM and no island |
 | 5.2 | Solutions Resolver — tabs only for languages whose exact file exists |
 | 5.3 | Solutions Resolver — empty or whitespace-only source is dropped |
 | 5.4 | Authoring Entry Component + Solutions Resolver — `[]` suppresses the viewer, article renders |
@@ -476,7 +476,7 @@ verified and why it matters.
 | 6.6 | Solutions Resolver — no directory or no matches returns `[]`; build still completes |
 | 6.7 | Authoring Entry Component — directory derived from the `identifier` prop |
 | 7.1 | Composition root + build-time resolution — no server or backend request at runtime |
-| 7.2 | SolutionCodeTabs SSR + `client:visible` — every panel's source in the served HTML |
+| 7.2 | CodeTabs SSR + `client:visible` — every panel's source in the served HTML |
 | 7.3 | Authoring Entry Component — one component call, all languages resolved automatically |
 | 7.4 | Authoring Entry Component in MDX — the viewer appears only where the author placed it |
 | 7.5 | MDX inline embedding — published output keeps the author's placement relative to surrounding content |

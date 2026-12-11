@@ -13,20 +13,20 @@ Authors write LeetCode solution write-ups as markdown articles. The actual sourc
 - TypeScript 6.x is incompatible with current `vue-tsc` (requires TS < 6.1).
 
 ## Desired Outcome
-A Vue 3 SFC component (`SolutionCodeTabs.vue`) that:
+A Vue 3 SFC component (`CodeTabs.vue`) that:
 - Accepts a `tabs` prop: pre-resolved array of language tabs (`[{ lang, label, ext, content }]`) in fixed order Go → Java → Python.
 - Renders accessible tabs (ARIA `tablist`/`tab`/`tabpanel`, keyboard navigation).
 - Highlights source code with Shiki/Prism inside `<pre><code>`.
 - Uses theme-aware styling via Tailwind v4 + CSS variables from `theme.css`.
 - Hydrates with `client:visible` for interactive tab switching.
 - Gracefully handles empty `tabs` (renders nothing).
-- Authors place `<SolutionCodeTabs identifier="…" />` on its own line **where the tabs should appear** inside an `.mdx` post body.
+- Authors place `<CodeTabs identifier="…" />` on its own line **where the tabs should appear** inside an `.mdx` post body.
 
 ## Approach
 **Chosen: build-time fs scan wrapped in an Astro entry component + dumb Vue SFC, with MDX for inline placement.**
 
-- `src/components/post/SolutionCodeTabs.astro` is the authoring entry point. It resolves the problem's implementations at build time (`await resolveSolutionTabs(identifier)`) and renders `<SolutionCodeTabs.vue client:visible …>`.
-- `SolutionCodeTabs.vue` is purely presentational — receives the resolved tabs, renders panels + highlighted code. No glob logic, no filesystem access.
+- `src/components/post/CodeTabs.astro` is the authoring entry point. It resolves the problem's implementations at build time (`await resolveSolutionTabs(identifier)`) and renders `<CodeTabs.vue client:visible …>`.
+- `CodeTabs.vue` is purely presentational — receives the resolved tabs, renders panels + highlighted code. No glob logic, no filesystem access.
 - Post bodies are `.mdx`, so the component can be placed anywhere in the article. `@astrojs/mdx@6.0.3` is added and the content-collection glob widens to `**/[^_]*.{md,mdx}`; existing `.md` posts keep rendering unchanged.
 - `pnpm lc:new` emits `.mdx` so new posts get inline component capability by default.
 - Add `@astrojs/vue@6.0.1` integration to `astro.config.mjs` and `vue@3.5.47` to `package.json`.
@@ -46,8 +46,8 @@ Rejected alternative (Approach C): an HTML-comment sentinel (`<!-- solution-code
 - `src/cmd/leetcode.ts` + `src/leetcode/templates/leetcode.mdx.mustache` — `lc:new` emits `.mdx`.
 - `src/env.d.ts` — add `.vue` module declaration.
 - `eslint.config.js` — add flat config entry for `**/*.vue` extending `pluginVue.configs['flat/recommended']`.
-- `src/components/SolutionCodeTabs.vue` — new Vue 3 SFC (presentational, props-driven).
-- `src/components/post/SolutionCodeTabs.astro` — authoring entry point that resolves tabs and mounts the island.
+- `src/components/CodeTabs.vue` — new Vue 3 SFC (presentational, props-driven).
+- `src/components/post/CodeTabs.astro` — authoring entry point that resolves tabs and mounts the island.
 - `src/utils/solutions.ts` — build-time resolver for `public/leetcode-solutions/<id>/`.
 - `src/styles/code_tokens.css` — Shiki token palette per theme class.
 - `src/pages/[slug].astro` — remove the sentinel branch; post pages render only their content.
@@ -61,7 +61,7 @@ Rejected alternative (Approach C): an HTML-comment sentinel (`<!-- solution-code
 - Full `.vue` type checking via `vue-tsc` (blocked by TS 6.x incompatibility).
 
 ## Boundary Candidates
-- **SolutionCodeTabs.vue**: Presentational tab rendering + code highlighting.
+- **CodeTabs.vue**: Presentational tab rendering + code highlighting.
 - **Build-time data resolver** (in `[slug].astro` or `src/utils/solutions.ts`): Filesystem scan + prop shaping.
 - **ESLint + TS config for .vue**: Project-wide tooling changes.
 - **Astro Vue integration**: Framework-level addition.
@@ -75,7 +75,7 @@ Rejected alternative (Approach C): an HTML-comment sentinel (`<!-- solution-code
 
 ## Upstream / Downstream
 - **Upstream**: LCB-2's `public/leetcode-solutions/<id>/<id>.<ext>` store; Astro 6 + Vue 3 + Shiki compatibility.
-- **Downstream**: Post authors who manually include `<SolutionCodeTabs>`; future MDX migration for inline component usage.
+- **Downstream**: Post authors who manually include `<CodeTabs>`; future MDX migration for inline component usage.
 
 ## Existing Spec Touchpoints
 - **Extends**: None (new feature).

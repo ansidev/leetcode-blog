@@ -94,7 +94,7 @@
   - Done when a temporary fixture page rendering three implementations shows one tab list, three tabs
     with the first marked selected, one visible panel while the other two stay in the markup hidden,
     and nothing but no output for an empty implementation set.
-  - _Boundary: SolutionCodeTabs_
+  - _Boundary: CodeTabs_
   - _Depends: 3.1, 4_
   - _Requirements: 1.1, 1.6, 1.7, 2.1, 2.2, 2.3, 3.5, 5.1, 7.2_
 - [ ] 5.2 Switch implementations by keyboard and pointer
@@ -107,7 +107,7 @@
   - Done when, on the temporary fixture page, Left/Right cycle across three implementations with focus
     following, Home and End jump to first and last, and Tab leaves the tab set without stopping on
     every tab.
-  - _Boundary: SolutionCodeTabs_
+  - _Boundary: CodeTabs_
   - _Depends: 5.1_
   - _Requirements: 1.3, 1.4, 2.4, 2.5_
 - [ ] 5.3 Style the tab set for the active theme and isolate article typography
@@ -121,7 +121,7 @@
     viewer's internal layout.
   - Done when each supported theme renders distinguishable labels and tokens, a non-first tab survives
     a theme switch without a reload, and a fixture line wider than the panel scrolls inside the panel.
-  - _Boundary: SolutionCodeTabs_
+  - _Boundary: CodeTabs_
   - _Depends: 5.2, 4_
   - _Requirements: 2.6, 2.7, 3.3, 3.4, 4.1, 4.2, 4.3, 4.4_
 
@@ -131,7 +131,7 @@
     the build, and mounts the viewer island with those tabs.
   - Keep posts that do not embed the component on exactly today's rendering path: no resolver call, no
     island, no markup change.
-  - Author `<SolutionCodeTabs identifier="…" />` on its own line in an `.mdx` post body; the
+  - Author `<CodeTabs identifier="…" />` on its own line in an `.mdx` post body; the
     published page presents the viewer at that position, between the surrounding article blocks.
   - Require no per-language configuration from the author for any language the problem implements, and
     render nothing at the component's position when the problem has no implementations.
