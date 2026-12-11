@@ -67,14 +67,14 @@ const icons = bi.icons
   define:vars={{
     icons,
     STORAGE_KEY_THEME,
-    themes,
+    themeMap: themes,
     defaultTheme,
     fallbackLightTheme,
     fallbackDarkTheme,
   }}
 >
-  const themeIds = Object.keys(themes)
-  const themeIcons = themeIds.map((themeId) => themes[themeId].icon)
+  const themeIds = Object.keys(themeMap)
+  const themeIcons = themeIds.map((themeId) => themeMap[themeId].icon)
 
   const storedTheme = (() => {
     if (
@@ -127,7 +127,7 @@ const icons = bi.icons
     })
 
     const themeSwitcherIcon = document.getElementById('theme-switcher-icon')
-    const themeIcon = themes[themeToSwitch].icon
+    const themeIcon = themeMap[themeToSwitch].icon
     themeIcons.forEach((icon) => {
       if (icon === themeIcon) {
         themeSwitcherIcon.classList.add(icon)
