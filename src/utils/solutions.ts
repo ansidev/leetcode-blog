@@ -76,5 +76,9 @@ export async function resolveSolutionTabs(
     })
   }
 
+  if (tabs.length === 0) {
+    console.warn(`No supported implementations found in ${dir}`)
+  }
+
   return tabs
 }
