@@ -36,8 +36,8 @@ declaration, and the page that renders posts).
     (`src/styles/code_tokens.css`).
   - The viewer's markup, tab state, keyboard behavior, ARIA wiring, and theme-aware chrome
     (`src/components/SolutionCodeTabs.vue`).
-  - The author opt-in signal and the composition site that decides whether a post renders the viewer
-    (`src/pages/[slug].astro`).
+  - The inline authoring entry point that resolves a post's tabs and mounts the viewer where the
+    author placed it (`src/components/post/SolutionCodeTabs.astro`).
   - The build-time tooling that lets `.vue` participate in the existing gates: Vue integration,
     ESLint flat config for `.vue`, and the ambient `*.vue` declaration.
 - **Does not own**:
@@ -58,9 +58,10 @@ declaration, and the page that renders posts).
 
 - `public/leetcode-solutions/**` — the store's layout, filenames, and seeded content are not modified,
   and no `.java`/`.py` files are committed by this spec.
-- `src/content/leetcode-solutions/*.md` frontmatter and body, `src/cmd/leetcode.ts`, and the Zod
-  schema in `src/content.config.ts` — no scaffolding or schema change; no per-post opt-in is baked in
-  automatically.
+- `src/content/leetcode-solutions/*.md` frontmatter and the Zod schema in `src/content.config.ts` — the
+  schema is unchanged; only the loader glob widens to accept `.mdx` alongside `.md`.
+- Rewriting existing `.md` posts into `.mdx` — a post is converted only when its author wants the
+  viewer inline, and `.md` posts keep rendering exactly as today.
 - `src/styles/theme.css`, `src/styles/color_*.css`, `src/styles/theme_*.css`,
   `theme.config.cjs` — theme definitions are read, not edited.
 - `src/styles/style.css`, `tailwind.config.cjs`, `postcss.config.mjs` — article typography is not
@@ -79,7 +80,8 @@ declaration, and the page that renders posts).
 | Shiki 3 (`shiki`, `shiki/core`) | resolver → build | P0 | Build-time highlighting with `createCssVariablesTheme` |
 | `@astrojs/vue` 6.x + `vue` 3.5.x | build → config | P0 | Renders and hydrates the `.vue` island |
 | `eslint-plugin-vue` 10.x + `vue-eslint-parser` 10.x | toolchain → lint | P0 | Makes `lint:js` cover `**/*.vue` |
-| `src/content/leetcode-solutions` collection (`entry.id`, `entry.body`) | page → page | P0 | Provides the problem identifier and the raw body used for opt-in detection |
+| `@astrojs/mdx` 6.x + the widened content glob | build → config | P0 | Lets authors place the component anywhere in a post body |
+| `src/content/leetcode-solutions` collection (`entry.id`) | page → page | P0 | Provides the problem identifier |
 | `public/leetcode-solutions/<identifier>/<identifier>.<ext>` | resolver → store | P0 | The read-only data source (owned by `solutions-source-files`) |
 | Tailwind v4 + `@tailwindcss/typography` (`not-prose`) | component → styles | P1 | Escape hatch that keeps article typography out of the viewer |
 | Existing `--color-style-*` / `--color-site-*` theme variables | component → styles | P1 | Tab chrome colors, per theme, without new variables |
@@ -90,8 +92,8 @@ declaration, and the page that renders posts).
   language per problem is ever allowed.
 - A theme is added, renamed, or its class-on-`documentElement` mechanism changes.
 - The Shiki CSS-variables namespace changes (variable renames, prefix change, theme replaced).
-- MDX, a component-capable markdown loader, or a per-post opt-in frontmatter field is introduced —
-  any of these supersedes the body-sentinel opt-in.
+- A component-capable markdown loader other than MDX is introduced, or the MDX integration, its
+  major version, or the collection glob changes.
 - The post rendering entry point stops being `src/pages/[slug].astro`, or `.prose` is replaced as the
   article typography container.
 - `vue-tsc` becomes compatible with the pinned TypeScript version, making `.vue` type-checking
@@ -103,7 +105,8 @@ declaration, and the page that renders posts).
 ### Existing Architecture Analysis
 
 The site is a static Astro build deployed to Netlify. Solution posts come from the
-`leetcode-solutions` content collection (plain `.md`), are enumerated by
+`leetcode-solutions` content collection (`.md`, and `.mdx` for posts that embed components), are
+enumerated by
 `getStaticPaths()` in `src/pages/[slug].astro`, rendered with `render(entry)`, and wrapped by
 `PostLayout` in a `.prose` container. Theming is a class on `document.documentElement` plus
 per-theme CSS variable overrides; utilities resolve colors through `var(--color-*)`. The solution
@@ -153,6 +156,7 @@ change.
 | Highlighting | Shiki 3.x with `createCssVariablesTheme` | Tokenize Go/Java/Python into theme-variable-styled HTML | New direct dependency; Astro already ships Shiki |
 | UI | Vue 3.5.x SFC + `@astrojs/vue` 6.x | Tab set, keyboard handling, panels | New framework integration; `client:visible` |
 | Styling | Tailwind v4 utilities + per-theme CSS custom properties | Theme-aware chrome and token colors | Reuses existing `--color-style-*` variables; adds `--shiki-*` |
+| Content | `@astrojs/mdx` 6.x + `.mdx` posts | Authors embed the viewer exactly where it belongs | `.md` posts remain supported; both extensions share one collection |
 | Tooling | ESLint 10 flat config + `eslint-plugin-vue` 10.x | Lint coverage for `.vue` | Only change to the lint pipeline |
 
 ## Components and Interfaces
@@ -275,21 +279,36 @@ change.
     article surface (4.1).
 - **Location**: `src/styles/code_tokens.css`
 
+### Authoring Entry Component
+
+- **Responsibility**: Give authors one inline component that resolves and mounts the viewer at the
+  exact position they choose in the article.
+- **Interface** (`src/components/post/SolutionCodeTabs.astro`): takes `identifier: string`, calls
+  `await resolveSolutionTabs(identifier)`, and renders
+  `<SolutionCodeTabs.vue client:visible tabs-json={tabsJson} identifier={identifier} />` only when at
+  least one tab resolved.
+  - Authors write `<SolutionCodeTabs identifier="0231-power-of-two" />` on its own line in an `.mdx`
+    post body; the published page presents the viewer there, between the surrounding article blocks
+    (7.3, 7.4).
+  - A problem with no implementations renders nothing at that position; the surrounding article is
+    untouched (5.1, 5.4).
+  - Tabs are resolved once per page at build time and handed to the island as a JSON string, which
+    keeps the island independent of Astro's prop shapes (7.1, 7.2).
+- **Location**: `src/components/post/SolutionCodeTabs.astro`
+
 ### Slug Page Composition
 
-- **Responsibility**: Decide whether a post shows the viewer, resolve its tabs, and mount the island.
-- **Interface** (`src/pages/[slug].astro` frontmatter): the existing `getStaticPaths()` and `render()`
-  are unchanged. Before rendering, the page computes
-  `const tabs = entry.body?.includes(SOLUTION_TABS_MARKER) ? await resolveSolutionTabs(entry.id) : []`
-  and renders `<SolutionCodeTabs client:visible tabs={tabs} identifier={entry.id} />` after
-  `<Content />` only when `tabs.length > 0`.
-  - `SOLUTION_TABS_MARKER` is the literal `<!-- solution-code-tabs -->`, read from
-    `entry.body` (the raw markdown). An undefined body means "not opted in".
-  - Posts without the marker take exactly today's code path: no resolver call, no island, no markup
-    change (7.4).
+- **Responsibility**: Render a solution post; the page no longer decides whether the viewer appears.
+- **Interface** (`src/pages/[slug].astro` frontmatter): `getStaticPaths()` and `render()` are
+  unchanged. The page renders `<Content />` and the Disqus footer only; the viewer is part of the
+  content body because `.mdx` lets authors embed components inline.
+  - Posts without the component take exactly today's code path: no resolver call, no island, no
+    markup change (7.4).
   - No per-language configuration exists anywhere in the page (7.3).
   - The page performs no network or runtime lookup; tabs arrive as serialized props (7.1, 7.2).
-- **Location**: `src/pages/[slug].astro`
+  - `src/content.config.ts` widens its glob to `**/[^_]*.{md,mdx}` so `.mdx` and `.md` posts coexist;
+    the schema fields are unchanged.
+- **Location**: `src/pages/[slug].astro`, `src/content.config.ts`
 
 ## Data Models
 
@@ -305,36 +324,32 @@ crossing into the island, so it contains no functions, no `Date`, and no filesys
 
 ## System Flows
 
-Build-time resolution for one opted-in post:
+Build-time resolution for one post that embeds the component:
 
 ```mermaid
 sequenceDiagram
-    participant Page as Slug page
-    participant Body as Entry body
+    participant Mdx as MDX body
+    participant Entry as Authoring entry component
     participant Resolver as Solutions resolver
     participant Store as Solution store
     participant Shiki as Shiki highlighter
     participant Viewer as Viewer island
     participant Output as Static output
 
-    Page->>Body: read raw markdown
-    alt marker absent
-        Page-->>Output: render post unchanged
-    else marker present
-        Page->>Resolver: resolve tabs for identifier
-        Resolver->>Store: read directory
-        Store-->>Resolver: filenames
-        Resolver->>Store: read matching files
-        Store-->>Resolver: source text
-        Resolver->>Shiki: highlight each non-blank source
-        Shiki-->>Resolver: highlighted html
-        Resolver-->>Page: ordered tab array
-        alt array empty
-            Page-->>Output: render post without viewer
-        else array non-empty
-            Page->>Viewer: render island server side with tabs
-            Viewer-->>Output: tablist plus all panels with first visible
-        end
+    Mdx->>Entry: <SolutionCodeTabs identifier="…" />
+    Entry->>Resolver: resolve tabs for identifier
+    Resolver->>Store: read directory
+    Store-->>Resolver: filenames
+    Resolver->>Store: read matching files
+    Store-->>Resolver: source text
+    Resolver->>Shiki: highlight each non-blank source
+    Shiki-->>Resolver: highlighted html
+    Resolver-->>Entry: ordered tab array
+    alt array empty
+        Entry-->>Output: render nothing at that position
+    else array non-empty
+        Entry->>Viewer: render island server side with tabs
+        Viewer-->>Output: tablist and all panels, first visible, at the author's position
     end
 ```
 
@@ -346,7 +361,7 @@ survives (4.2).
 
 | Failure | Surface | Behavior |
 | --- | --- | --- |
-| Solution directory missing for an opted-in problem | Build log warning | Resolver returns `[]`; page renders the article without the viewer; build succeeds (5.4, 6.6) |
+| Solution directory missing for an embedding problem | Build log warning | Resolver returns `[]`; page renders the article without the viewer; build succeeds (5.4, 6.6) |
 | Directory unreadable (permissions, I/O) | Build log warning | Same as above; the article is never broken by store access (5.4) |
 | Implementation file empty or whitespace-only | Silent | Language treated as unimplemented and its tab omitted (5.3) |
 | Unsupported file in the problem directory (`README.md`, `.txt`, stray source) | Silent | Excluded from tabs; no tab, no error (6.4) |
@@ -354,7 +369,8 @@ survives (4.2).
 | Shiki fails to highlight a language or source | Build error | Fails `pnpm build` rather than shipping unhighlighted code; gate 8.3 catches it before deploy |
 | Unknown theme class at runtime | Silent | `--shiki-*` fall back to the `:root` dark palette, so code stays legible (4.1) |
 | Script unavailable or hydration pending | None | Server-rendered tablist and panels remain readable with the first implementation visible (7.2) |
-| Marker mistyped or missing | None | No viewer and no error — the author opts in by construction (7.4) |
+| The component is used in a `.md` post | Build error | `.md` cannot host components; the author renames the post to `.mdx`, which the error makes obvious (7.4) |
+| An `.mdx` post contains raw HTML whose whitespace matters | Build error or collapsed layout | MDX parses raw HTML as JSX; migrate such blocks to fenced `text` code blocks (done for the reference post) or keep the post as `.md` |
 
 ## File Structure Plan
 
@@ -363,12 +379,16 @@ survives (4.2).
 | `src/types/solution.ts` | create | Runtime-free contract: language union, descriptor, tab, props types |
 | `src/utils/solutions.ts` | create | Build-time resolver: language table, store read, filter/order, blank skip, Shiki highlighting |
 | `src/components/SolutionCodeTabs.vue` | create | Presentational ARIA tab set with keyboard switching and one visible panel |
+| `src/components/post/SolutionCodeTabs.astro` | create | Authoring entry point: resolve tabs at build time, mount the island where the author placed it |
 | `src/styles/code_tokens.css` | create | `--shiki-*` token palette per theme class |
-| `src/styles/app.css` | modify | Import `code_tokens.css` after `theme.css` |
-| `src/pages/[slug].astro` | modify | Opt-in detection, resolver call, conditional island render |
+| `src/styles/base.css` | modify | Import `code_tokens.css` after `theme.css` |
+| `src/pages/[slug].astro` | modify | Drop the sentinel branch; render content and post footer only |
+| `src/content.config.ts` | modify | Widen the loader glob to `**/[^_]*.{md,mdx}` |
+| `src/content/leetcode-solutions/0231-power-of-two.mdx` | rename + modify | Reference inline embedding; ASCII diagrams become fenced `text` blocks |
+| `src/cmd/leetcode.ts` + `src/leetcode/templates/leetcode.mdx.mustache` | modify + rename | `lc:new` emits `.mdx` |
 | `src/env.d.ts` | modify | Ambient `declare module '*.vue'` default export |
-| `astro.config.mjs` | modify | Register `@astrojs/vue` in `integrations` |
-| `package.json` | modify | Add `@astrojs/vue`, `vue`, `shiki`, `eslint-plugin-vue`, `vue-eslint-parser` |
+| `astro.config.mjs` | modify | Register `@astrojs/vue` and `@astrojs/mdx` in `integrations` |
+| `package.json` | modify | Add `@astrojs/vue`, `@astrojs/mdx`, `vue`, `shiki`, `eslint-plugin-vue`, `vue-eslint-parser` |
 | `pnpm-lock.yaml` | modify | Lockfile regeneration for the new dependencies |
 | `eslint.config.js` | modify | Flat config block for `**/*.vue` with `vue-eslint-parser` + the TypeScript parser |
 
@@ -390,13 +410,16 @@ verified and why it matters.
   - Absent directory, and a directory with zero supported files, both return `[]` without throwing —
     proves 5.4 and 6.6.
 - **Integration** (build-output assertions against `dist/`):
-  - An opted-in page's HTML contains `role="tablist"`, one `role="tab"` per implementation,
+  - A page that embeds the component contains `role="tablist"`, one `role="tab"` per implementation,
     `role="tabpanel"` per implementation, `aria-selected="true"` on exactly the first, and `hidden` on
     every other panel — proves 1.1, 1.6, 2.1, 2.2, 7.2.
   - The same page's HTML contains the implementation source text (a distinctive line from the stored
     file) as text, not as an escaped JSON payload — proves 7.2 and 6.1.
-  - A post without the marker produces HTML with no `role="tablist"` and no island script reference,
-    and its markup matches the pre-change build — proves 7.4.
+  - A page that embeds the component presents `role="tablist"` **between the article blocks that
+    surround the component in the source**, and a post that does not embed it has no tablist — proves
+    7.3 and 7.4.
+  - A post without the component produces HTML with no `role="tablist"` and no island script
+    reference, and its markup matches the pre-change build — proves 7.4.
   - `pnpm lint:js`, `pnpm lint:ts`, and `pnpm build` all exit zero — proves 8.1, 8.2, 8.3.
 - **Manual / Visual** (human-observable, not automatable here):
   - Left/Right/Home/End move selection and focus across three fixture languages; Tab leaves the tab set
@@ -404,7 +427,7 @@ verified and why it matters.
   - Cycle every theme with the switcher while a non-first tab is selected: chrome and tokens recolor,
     the selected tab survives, and no reload occurs — proves 4.1, 4.2.
   - Article paragraph spacing, inline-code padding, and the surrounding `pre` blocks look identical on
-    an opted-in page and a non-opted-in page — proves 4.3, 4.4.
+    a page that embeds the component and one that does not — proves 4.3, 4.4.
   - A fixture line wider than the panel scrolls inside the panel only; the article never scrolls
     horizontally — proves 3.3, 3.4.
   - Screen reader announces one labelled tab list, each tab by language name, and the panel it
@@ -444,21 +467,22 @@ verified and why it matters.
 | 5.1 | SolutionCodeTabs — empty `tabs` renders no DOM and no island |
 | 5.2 | Solutions Resolver — tabs only for languages whose exact file exists |
 | 5.3 | Solutions Resolver — empty or whitespace-only source is dropped |
-| 5.4 | Slug Page Composition + Solutions Resolver — `[]` suppresses the viewer, article renders |
-| 6.1 | Slug Page Composition — resolver runs at build, full source handed to the island |
+| 5.4 | Authoring Entry Component + Solutions Resolver — `[]` suppresses the viewer, article renders |
+| 6.1 | Authoring Entry Component — resolver runs at build, full source handed to the island |
 | 6.2 | Solution Tabs Types — `lang`, `label`, `ext`, `content` on every tab |
 | 6.3 | Solutions Resolver — order from `SUPPORTED_LANGUAGES`, unimplemented omitted |
 | 6.4 | Solutions Resolver — exact-match filter excludes every other file |
 | 6.5 | Solutions Resolver — UTF-8 read passed through unmodified into `content` |
 | 6.6 | Solutions Resolver — no directory or no matches returns `[]`; build still completes |
-| 6.7 | Slug Page Composition — directory derived from `entry.id` |
+| 6.7 | Authoring Entry Component — directory derived from the `identifier` prop |
 | 7.1 | Composition root + build-time resolution — no server or backend request at runtime |
 | 7.2 | SolutionCodeTabs SSR + `client:visible` — every panel's source in the served HTML |
-| 7.3 | Slug Page Composition — one marker, all languages resolved automatically |
-| 7.4 | Slug Page Composition — marker-gated render; markerless posts follow the existing path |
+| 7.3 | Authoring Entry Component — one component call, all languages resolved automatically |
+| 7.4 | Authoring Entry Component in MDX — the viewer appears only where the author placed it |
+| 7.5 | MDX inline embedding — published output keeps the author's placement relative to surrounding content |
 | 8.1 | ESLint flat config for `**/*.vue` + `Code Token Palette` stylesheet |
 | 8.2 | `src/env.d.ts` ambient `*.vue` declaration keeps `astro check` and `tsc --noEmit` green |
-| 8.3 | Solutions Resolver build-time failures surface at `pnpm build`; island published on opted-in pages |
+| 8.3 | Solutions Resolver build-time failures surface at `pnpm build`; island published on pages that embed it |
 
 ## Risks and Mitigations
 
@@ -466,17 +490,18 @@ verified and why it matters.
 | --- | --- | --- |
 | The committed store is Go-only, so switching, ordering, and subset behavior are never exercised on the shipped site | 1.2, 1.3, 5.2 could regress unnoticed | Verify with temporary uncommitted `.java`/`.py` fixtures; seeding further languages is a `solutions-source-files` follow-up |
 | `.vue` is outside both type-checkers (TS 6.x vs `vue-tsc`) | Prop or template drift is caught only at runtime | Keep all logic in the typed resolver; the SFC is a thin template over a typed prop; the constraint is recorded and scoped out |
-| The body-sentinel opt-in is a convention, not schema-enforced | A mistyped marker yields no viewer and no error | Document the exact marker in the component's leading comment and in the authoring note the task set produces; the revalidation trigger names the MDX/frontmatter replacement |
-| The viewer renders after the article rather than at the sentinel line | An author's intended placement is not honoured exactly | Accepted trade-off to avoid splitting rendered article HTML; re-open if authors need inline placement, which points at MDX |
+| The authoring signal is an inline component in `.mdx` (replacing the earlier body-sentinel) | An author must convert a post to `.mdx` before embedding | One-line rename for the author; `lc:new` emits `.mdx` so new posts need no action |
+| MDX parses raw HTML as JSX, collapsing whitespace and turning `...` into `…` | Diagram-heavy posts lose layout if converted blindly | The reference post's diagrams were migrated to fenced `text` blocks with Unicode super/subscripts and verified text-identical; `.md` stays available for HTML-heavy posts |
+| MDX is stricter than markdown (stray `<` or `{` in prose) | A converted post can fail the build | The failure is loud at build time and names the file; the author escapes the character or keeps the post as `.md` |
 | `eslint-plugin-vue` `flat/recommended` is noisy on the first `.vue` file | 8.1 cannot be met in one pass | Drop to `flat/essential` and record the downgrade in `research.md` if needed |
 | Shiki CSS-variables theme is less granular than a TextMate theme | Some distinctions (types vs keywords) collapse | 3.2 requires only comments, strings, and keywords; palettes are tuned per language family in `code_tokens.css` |
 | Inactive panels are `hidden`, so screen-reader users hear only the selected implementation | Reduced at-a-glance comparison for AT users | Inherent to 1.1; tab semantics remain the documented navigation path |
-| Adding the Vue integration shifts Astro's island runtime into the build | Slight build-time and payload growth | Only one island exists per opted-in page, hydrated on visibility; verify no other page gains a script reference |
+| Adding the Vue integration shifts Astro's island runtime into the build | Slight build-time and payload growth | Only one island exists per page that embeds the viewer, hydrated on visibility; verify no other page gains a script reference |
 | `not-prose` relies on typography-plugin rules surviving the build | 4.3/4.4 regress if a purge stage returns | `prose-purgecss-fix` removed that stage; the revalidation trigger names any reintroduction |
 
 ## Open Questions
 
-- Should an existing solution post opt in as the reference embedding, or should the viewer ship unused
-  until the author adds the marker? Requires author decision; the design supports both without change.
 - Should a second implementation language be seeded (a `solutions-source-files` change) so multi-tab
   behavior is observable on the published site rather than only against fixtures?
+- Should the six remaining `.md` posts be migrated to `.mdx` proactively, or left as-is until an
+  author wants the viewer inline in one of them? Current answer: leave them; both extensions render.

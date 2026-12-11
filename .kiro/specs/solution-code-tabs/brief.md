@@ -20,35 +20,44 @@ A Vue 3 SFC component (`SolutionCodeTabs.vue`) that:
 - Uses theme-aware styling via Tailwind v4 + CSS variables from `theme.css`.
 - Hydrates with `client:visible` for interactive tab switching.
 - Gracefully handles empty `tabs` (renders nothing).
-- Authors manually include the component in their posts (future MDX) or pages.
+- Authors place `<SolutionCodeTabs identifier="…" />` on its own line **where the tabs should appear** inside an `.mdx` post body.
 
 ## Approach
-**Chosen: Build-time fs scan in Astro page frontmatter + dumb Vue SFC.**
+**Chosen: build-time fs scan wrapped in an Astro entry component + dumb Vue SFC, with MDX for inline placement.**
 
-- In `src/pages/[slug].astro` frontmatter (or a shared utility): use Node `fs/promises` to scan `public/leetcode-solutions/${entry.id}/` for `.go`, `.java`, `.py` files. Read each file as raw string. Build `tabs` array in fixed order Go → Java → Python. Pass to `<SolutionCodeTabs client:visible :tabs={tabs} :identifier={entry.id} />`.
-- `SolutionCodeTabs.vue` is purely presentational — receives `tabs` prop, renders tabs + highlighted code panels. No glob logic, no filesystem access.
+- `src/components/post/SolutionCodeTabs.astro` is the authoring entry point. It resolves the problem's implementations at build time (`await resolveSolutionTabs(identifier)`) and renders `<SolutionCodeTabs.vue client:visible …>`.
+- `SolutionCodeTabs.vue` is purely presentational — receives the resolved tabs, renders panels + highlighted code. No glob logic, no filesystem access.
+- Post bodies are `.mdx`, so the component can be placed anywhere in the article. `@astrojs/mdx@6.0.3` is added and the content-collection glob widens to `**/[^_]*.{md,mdx}`; existing `.md` posts keep rendering unchanged.
+- `pnpm lc:new` emits `.mdx` so new posts get inline component capability by default.
 - Add `@astrojs/vue@6.0.1` integration to `astro.config.mjs` and `vue@3.5.47` to `package.json`.
 - Add `eslint-plugin-vue@10.13.0` + `vue-eslint-parser@10.5.1` flat config for `**/*.vue` so `pnpm lint` passes.
 - Add `declare module '*.vue'` to `src/env.d.ts` for TS imports. Accept that `astro check` and `tsc --noEmit` skip `.vue` (by design / TS version incompatibility); `lint:ts` passes.
-- For Shiki highlighting: add `@shikijs/astro` or `shiki` and configure in Vue component.
+- For Shiki highlighting: add `shiki` and theme the tokens through CSS variables in `src/styles/code_tokens.css`.
 
-Rejected alternative (Approach B): Mirror solution files to `src/solutions/` and use `import.meta.glob` inside Vue SFC. Adds file duplication/sync complexity, makes Vue SFC non-presentational, and glob types are fragile. Vite cannot glob `public/` directly.
+Rejected alternative (Approach B): mirror solution files to `src/solutions/` and use `import.meta.glob` inside the Vue SFC. Adds file duplication/sync complexity, makes the SFC non-presentational, and Vite cannot glob `public/` directly.
+
+Rejected alternative (Approach C): an HTML-comment sentinel (`<!-- solution-code-tabs -->`) detected in the page frontmatter. It can only render the island *after* the whole article body, so an author's placement is never honoured; it was replaced by MDX in this revision.
 
 ## Scope
 **In:**
-- `astro.config.mjs` — add `@astrojs/vue` integration.
-- `package.json` — add `@astrojs/vue@6.0.1`, `vue@3.5.47`, `eslint-plugin-vue@10.13.0`, `vue-eslint-parser@10.5.1`, Shiki dependency.
+- `astro.config.mjs` — add `@astrojs/vue` and `@astrojs/mdx` integrations.
+- `package.json` — add `@astrojs/vue@6.0.1`, `@astrojs/mdx@6.0.3`, `vue@3.5.47`, `eslint-plugin-vue@10.13.0`, `vue-eslint-parser@10.5.1`, `shiki`.
+- `src/content.config.ts` — widen the glob to `**/[^_]*.{md,mdx}`.
+- `src/cmd/leetcode.ts` + `src/leetcode/templates/leetcode.mdx.mustache` — `lc:new` emits `.mdx`.
 - `src/env.d.ts` — add `.vue` module declaration.
 - `eslint.config.js` — add flat config entry for `**/*.vue` extending `pluginVue.configs['flat/recommended']`.
 - `src/components/SolutionCodeTabs.vue` — new Vue 3 SFC (presentational, props-driven).
-- `src/pages/[slug].astro` (or shared utility) — build-time `fs` scan of `public/leetcode-solutions/<id>/` to produce `tabs` prop data.
-- Optional: Shiki theme config matching blog themes.
+- `src/components/post/SolutionCodeTabs.astro` — authoring entry point that resolves tabs and mounts the island.
+- `src/utils/solutions.ts` — build-time resolver for `public/leetcode-solutions/<id>/`.
+- `src/styles/code_tokens.css` — Shiki token palette per theme class.
+- `src/pages/[slug].astro` — remove the sentinel branch; post pages render only their content.
+- `src/content/leetcode-solutions/0231-power-of-two.mdx` — reference inline embedding; its ASCII diagrams migrate from raw `<pre>` HTML to fenced `text` blocks because MDX parses raw HTML as JSX and collapses the whitespace those diagrams depend on.
 
 **Out:**
 - Changes to `public/leetcode-solutions/` layout (LCB-2 owns that).
-- Changes to `problem_set.json`, `lc:new` scaffolding, or content collection schema.
-- Auto-insertion of component on every post page (authors include manually).
-- Server-side rendering of Vue component (static HTML only without `client:visible`).
+- Changes to `problem_set.json` or the content-collection schema fields.
+- Auto-insertion of the component on every post page (authors place it explicitly).
+- Migrating existing `.md` posts to `.mdx` (only posts that want inline tabs are converted; both extensions render).
 - Full `.vue` type checking via `vue-tsc` (blocked by TS 6.x incompatibility).
 
 ## Boundary Candidates

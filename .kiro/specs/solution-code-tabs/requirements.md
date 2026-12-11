@@ -17,8 +17,8 @@ ships the site.
 - **In scope**: presenting a problem's available language implementations as switchable tabs inside a
   solution page; keyboard and assistive-technology access to that tab set; syntax highlighting and
   theme-aware appearance of the presented source; resolving a problem's implementations into the data
-  each page needs at build time; correct behavior when implementations are missing, partial, or the
-  problem has none at all.
+  each page needs at build time; presenting the viewer at the position the author chose in the post
+  body; correct behavior when implementations are missing, partial, or the problem has none at all.
 - **Out of scope**: the layout, naming, and seeding of the solution file store (owned by the
   `solutions-source-files` feature); changes to post scaffolding, the content-collection schema, or
   the problem list data; automatic insertion of the viewer into existing or new posts; more than one
@@ -174,6 +174,8 @@ runtime, and as an author I decide which posts show it.
    available implementations without any further per-language configuration by the author.
 4. The site build shall not insert the viewer into any post or page that does not already include it,
    so existing published posts render as they do today.
+5. Where an author places the viewer within a post's body, the published page shall present the viewer
+   at that position, between the article content that precedes and follows it in the source.
 
 ### Requirement 8: Delivery gates
 

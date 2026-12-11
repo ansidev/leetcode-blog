@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 
+import mdx from '@astrojs/mdx'
 import partytown from '@astrojs/partytown'
 import sitemap from '@astrojs/sitemap'
 import vue from '@astrojs/vue'
@@ -29,6 +30,7 @@ export default defineConfig({
     }),
     sitemap(),
     compress(),
+    mdx(),
     vue(),
   ],
   vite: {

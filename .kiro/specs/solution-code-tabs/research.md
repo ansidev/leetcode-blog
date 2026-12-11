@@ -193,3 +193,25 @@ Key findings that shaped the design:
   call); no `vue-tsc` in the gates; no client-side fetching, caching, or copy/download affordances; no
   directive parser (a substring check on `entry.body` is the entire opt-in mechanism); one shared
   type module instead of duplicating the contract between the resolver and the component.
+
+## Revision 2026-12-11 — the opt-in seam moved from a sentinel comment to MDX
+
+The sentinel seam recorded above was built first and then rejected on evidence, not preference.
+
+- **Why it failed**: the sentinel could only ever answer "does this post show the viewer?". The island
+  was mounted after `<Content />` because Astro exposes no rendered-HTML string for a content entry
+  (`renderEntry()` returns `{ Content, headings, remarkPluginFrontmatter }`, and the glob loader renders
+  through a deferred virtual module), so an author's placement inside the body could not be honoured.
+  Moving the comment changed nothing, which is exactly what an author would report as a bug.
+- **Alternatives re-checked**: splitting the rendered HTML is unavailable (above); re-rendering body
+  fragments through `createMarkdownProcessor` duplicates the collection's remark/rehype/Shiki pipeline
+  and drifts silently. MDX is the only native path to inline components.
+- **Cost measured**: converting the reference post (`0231-power-of-two`) exposed MDX's JSX parsing of
+  raw HTML — `<pre>` diagrams gained `<p>` wrappers, lost leading indentation, had blank lines consumed,
+  and had `...` turned into `…`. Text-diff of the built output confirmed 8 of 14 preformatted blocks
+  changed. Those six diagram blocks were migrated to fenced `text` code blocks with Unicode
+  super/subscripts; the rebuilt page now matches the pre-conversion text block-for-block.
+- **Consequences**: `.md` posts remain fully supported and untouched; only a post that wants the viewer
+  inline becomes `.mdx`, and `lc:new` emits `.mdx` so new posts start there. The trade-off is that
+  MDX is stricter than markdown — a stray `<` or `{` in prose is a build error, and HTML whose
+  whitespace matters must be written as a fenced block.

@@ -113,9 +113,9 @@ const generateNewPost: (questionNumber: number) => void = async (questionNumber:
 
   const templateData: LeetCodePostFrontMatter = { title, slug, keywords, author, pubDate, difficulty, tags }
 
-  const output = render('leetcode.md', templateData)
+  const output = render('leetcode.mdx', templateData)
 
-  writeToFile(path.join(__dirname, '../content/leetcode-solutions', `${slug}.md`), output)
+  writeToFile(path.join(__dirname, '../content/leetcode-solutions', `${slug}.mdx`), output)
 }
 
 program.name('pnpm lc:new')

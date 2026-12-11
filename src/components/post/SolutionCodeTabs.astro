@@ -1,0 +1,30 @@
+---
+/**
+ * Authoring entry point for the solution code tabs.
+ *
+ * Use in an `.mdx` post body, on its own line, exactly where the tabs should
+ * appear:
+ *
+ *   <SolutionCodeTabs identifier="0231-power-of-two" />
+ *
+ * The implementation files are resolved at build time from
+ * `public/leetcode-solutions/<identifier>/`, so this component renders nothing
+ * when the problem has no source files yet.
+ */
+import SolutionCodeTabsIsland from '@/components/SolutionCodeTabs.vue'
+import { resolveSolutionTabs } from '@/utils/solutions'
+
+interface Props {
+  identifier: string
+}
+
+const { identifier } = Astro.props
+const tabs = await resolveSolutionTabs(identifier)
+// Astro serializes island props itself; hand the island a plain JSON string so
+// the Vue component never depends on Astro-specific prop shapes.
+const tabsJson = JSON.stringify(tabs)
+---
+
+{tabs.length > 0 && (
+  <SolutionCodeTabsIsland client:visible tabsJson={tabsJson} identifier={identifier} />
+)}
