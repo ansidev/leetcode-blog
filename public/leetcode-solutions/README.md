@@ -18,10 +18,10 @@ public/leetcode-solutions/<identifier>/<identifier>.<ext>
 ## Scope
 
 Each seeded problem contains a solution file for every language its article
-actually implements. Currently the 7 sample problems are seeded in Go only.
-Directories remain ready to accept `.java` / `.py` additions when those
-implementations exist — do not invent implementations for unsupported
-languages.
+actually implements. The 7 sample problems are seeded in Go, and
+`0231-power-of-two` additionally ships a Java implementation. Directories
+remain ready to accept `.java` / `.py` additions when those implementations
+exist — do not invent implementations for unsupported languages.
 
 ## Serving
 

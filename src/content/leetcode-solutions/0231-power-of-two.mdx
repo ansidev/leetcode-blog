@@ -149,5 +149,11 @@ As result, n is a power of two if and only if n > 0 and n & (n-1) = 0.
 #### Complexity
 
 - **Time Complexity**: `O(1)`.
+  - The whole check is one subtraction and one bitwise AND on a 32-bit integer, so the number of
+    operations does not depend on the value of `n`.
+  - Equivalently, at most 32 bits are ever inspected, which is a constant bound.
+- **Space Complexity**: `O(1)`.
+  - Only the intermediate value `n - 1` is materialised; no array, string, or recursion stack grows
+    with the input.
 
 
