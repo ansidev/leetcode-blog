@@ -21,12 +21,15 @@
     "@astrojs/partytown": "^2.0.2",
     "@astrojs/rss": "^4.0.0",
     "@astrojs/sitemap": "^3.0.3",
+    "@astrojs/vue": "^6.0.1",
     "@tailwindcss/postcss": "^4.2.1",
     "@tailwindcss/vite": "^4.2.1",
     "astro": "6.4.8",
     "astro-compress": "^2.2.2",
     "postcss": "^8.5.3",
-    "tailwindcss": "^4.2.1"
+    "shiki": "^3.0.0",
+    "tailwindcss": "^4.2.1",
+    "vue": "^3.5.47"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.0.0",
@@ -48,6 +51,7 @@
     "eslint": "^10.0.0",
     "eslint-plugin-astro": "^3.0.0",
     "eslint-plugin-simple-import-sort": "^14.0.0",
+    "eslint-plugin-vue": "^10.13.0",
     "globals": "^17.0.0",
     "husky": "^9.0.11",
     "lodash.get": "^4.4.2",
@@ -59,6 +63,7 @@
     "satori-html": "^0.3.2",
     "tsx": "^4.2.0",
     "typescript": "^6.0.0",
-    "typescript-eslint": "^8.0.0"
+    "typescript-eslint": "^8.0.0",
+    "vue-eslint-parser": "^10.5.1"
   }
 }

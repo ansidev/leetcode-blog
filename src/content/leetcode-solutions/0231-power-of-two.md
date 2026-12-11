@@ -150,3 +150,5 @@ func isPowerOfTwo(n int) bool {
 #### Complexity
 
 - **Time Complexity**: `O(1)`.
+
+<!-- solution-code-tabs -->

@@ -1,0 +1,21 @@
+{
+  "feature_name": "solution-code-tabs",
+  "created_at": "2026-12-11T04:04:41Z",
+  "updated_at": "2026-12-11T05:45:00Z",
+  "language": "en",
+  "phase": "tasks-generated",
+  "approvals": {
+    "requirements": {
+      "generated": true,
+      "approved": true
+    },
+    "design": {
+      "generated": true,
+      "approved": true
+    },
+    "tasks": {
+      "generated": true,
+      "approved": true
+    }
+  }
+}

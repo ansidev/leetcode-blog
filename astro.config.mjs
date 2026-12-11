@@ -2,6 +2,7 @@ import fs from 'node:fs'
 
 import partytown from '@astrojs/partytown'
 import sitemap from '@astrojs/sitemap'
+import vue from '@astrojs/vue'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'astro/config'
 import compress from 'astro-compress'
@@ -28,6 +29,7 @@ export default defineConfig({
     }),
     sitemap(),
     compress(),
+    vue(),
   ],
   vite: {
     plugins: [

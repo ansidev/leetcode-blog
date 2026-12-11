@@ -3,7 +3,9 @@ import { type CollectionEntry, getCollection, render } from 'astro:content'
 
 import Disqus from '@/components/Disqus.astro'
 import PostLayout from '@/layouts/PostLayout.astro'
+import SolutionCodeTabs from '@/components/SolutionCodeTabs.vue'
 import { getPluginConfig, isPluginEnabled } from '@/utils/plugin'
+import { resolveSolutionTabs } from '@/utils/solutions'
 
 export async function getStaticPaths() {
   const allPosts = await getCollection('leetcode-solutions')
@@ -21,10 +23,20 @@ type Props = CollectionEntry<'leetcode-solutions'>
 
 const { entry } = Astro.props
 const { Content } = await render(entry)
+
+const SOLUTION_TABS_MARKER = '<!-- solution-code-tabs -->'
+const rawTabs = entry.body?.includes(SOLUTION_TABS_MARKER)
+  ? await resolveSolutionTabs(entry.id)
+  : []
+// Serialize to JSON string to avoid Astro island prop serialization issues
+const tabsJson = rawTabs.length > 0 ? JSON.stringify(rawTabs) : '[]'
 ---
 
 <PostLayout frontmatter={entry.data} slug={entry.id}>
   <Content />
+  {rawTabs.length > 0 && (
+    <SolutionCodeTabs client:visible tabs-json={tabsJson} identifier={entry.id} />
+  )}
   {
     isPluginEnabled('disqus') && (
       <Disqus

@@ -1,0 +1,55 @@
+:root,
+html:not(.leetcode-light):not(.google):not(.microsoft):not(.twitter) {
+  --shiki-foreground: var(--color-style-text);
+  --shiki-background: var(--color-style-bg);
+  --shiki-token-comment: var(--color-style-text-muted);
+  --shiki-token-keyword: var(--color-style-primary);
+  --shiki-token-string: var(--color-style-success);
+  --shiki-token-constant: var(--color-style-warning);
+  --shiki-token-function: var(--color-style-info);
+  --shiki-token-punctuation: var(--color-style-text);
+}
+
+html.leetcode-light {
+  --shiki-foreground: var(--color-style-text);
+  --shiki-background: var(--color-style-bg);
+  --shiki-token-comment: var(--color-style-text-muted);
+  --shiki-token-keyword: var(--color-style-primary);
+  --shiki-token-string: var(--color-style-success);
+  --shiki-token-constant: var(--color-style-warning);
+  --shiki-token-function: var(--color-style-info);
+  --shiki-token-punctuation: var(--color-style-text);
+}
+
+html.google {
+  --shiki-foreground: var(--color-style-text);
+  --shiki-background: var(--color-style-bg);
+  --shiki-token-comment: var(--color-style-text-muted);
+  --shiki-token-keyword: var(--color-style-primary);
+  --shiki-token-string: var(--color-style-success);
+  --shiki-token-constant: var(--color-style-warning);
+  --shiki-token-function: var(--color-style-info);
+  --shiki-token-punctuation: var(--color-style-text);
+}
+
+html.microsoft {
+  --shiki-foreground: var(--color-style-text);
+  --shiki-background: var(--color-style-bg);
+  --shiki-token-comment: var(--color-style-text-muted);
+  --shiki-token-keyword: var(--color-style-primary);
+  --shiki-token-string: var(--color-style-success);
+  --shiki-token-constant: var(--color-style-warning);
+  --shiki-token-function: var(--color-style-info);
+  --shiki-token-punctuation: var(--color-style-text);
+}
+
+html.twitter {
+  --shiki-foreground: var(--color-style-text);
+  --shiki-background: var(--color-style-bg);
+  --shiki-token-comment: var(--color-style-text-muted);
+  --shiki-token-keyword: var(--color-style-primary);
+  --shiki-token-string: var(--color-style-success);
+  --shiki-token-constant: var(--color-style-warning);
+  --shiki-token-function: var(--color-style-info);
+  --shiki-token-punctuation: var(--color-style-text);
+}

@@ -2,8 +2,12 @@ import jseslint from '@eslint/js'
 import tsEslintParser from '@typescript-eslint/parser'
 import eslintAstroPlugin  from 'eslint-plugin-astro'
 import eslintSimpleImportSortPlugin  from 'eslint-plugin-simple-import-sort'
+import eslintVuePlugin from 'eslint-plugin-vue'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
+import vueEslintParser from 'vue-eslint-parser'
+
+const vueRecommended = eslintVuePlugin.configs['flat/recommended']
 
 const sharedConfigs = {
   quotes: 'single',
@@ -63,4 +67,23 @@ export default [
     files: ['*.mjs'],
     ...jseslint.configs.recommended,
   },
+  {
+    files: ['**/*.vue'],
+    plugins: {
+      vue: eslintVuePlugin,
+    },
+    languageOptions: {
+      parser: vueEslintParser,
+      parserOptions: {
+        parser: tsEslintParser,
+      },
+      globals: {
+        ...globals.browser,
+      },
+    },
+  },
+  ...vueRecommended.map((config) => ({
+    ...config,
+    files: ['**/*.vue'],
+  })),
 ]
