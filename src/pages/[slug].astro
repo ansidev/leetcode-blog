@@ -17,7 +17,9 @@ export async function getStaticPaths() {
   }))
 }
 
-type Props = CollectionEntry<'leetcode-solutions'>
+interface Props {
+  entry: CollectionEntry<'leetcode-solutions'>
+}
 
 const { entry } = Astro.props
 const { Content } = await render(entry)

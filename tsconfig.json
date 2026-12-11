@@ -1,8 +1,6 @@
 {
   "extends": "astro/tsconfigs/strictest",
   "compilerOptions": {
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
     "strict": true,
     "verbatimModuleSyntax": true,
     "paths": {

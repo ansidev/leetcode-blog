@@ -16,10 +16,10 @@ const dimensions = {
 const { author } = siteConfig
 
 export async function GET({ site, params }: APIContext) {
-  const url = new URL(site)
+  const url = new URL(site ?? 'http://localhost')
   const siteAddr = url.host
 
-  const post = await getEntry('leetcode-solutions', params.slug)
+  const post = await getEntry('leetcode-solutions', params.slug ?? '')
   const { title, pubDate } = post?.data || { title: '', pubDate: new Date() }
 
   const titleArr = title.split('. ')
@@ -93,7 +93,7 @@ export async function GET({ site, params }: APIContext) {
     },
   }).render()
 
-  return new Response(image.asPng(), {
+  return new Response(new Uint8Array(image.asPng()), {
     headers: { 'Content-Type': 'image/png' },
   })
 }
