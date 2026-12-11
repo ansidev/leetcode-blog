@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { nextTick, ref } from 'vue'
 
 import type { SolutionCodeTab } from '@/types/solution'
 
@@ -53,74 +53,63 @@ function handleKeydown(event: KeyboardEvent, index: number) {
     tab?.focus()
   })
 }
-
-// Debug: log tabs on mount
-onMounted(() => {
-  console.log('[SolutionCodeTabs] tabs:', tabs.value)
-  console.log('[SolutionCodeTabs] props.tabsJson:', props.tabsJson?.slice(0, 200))
-})
 </script>
 
 <template>
-  <div class="not-prose">
-    <template v-if="tabs.length > 0">
-      <div
-        role="tablist"
-        :aria-label="`Code implementations for ${identifier}`"
-        class="flex border-b border-style-primary-border mb-2"
-      >
-        <button
-          v-for="(tab, index) in tabs"
-          :id="`tab-${identifier}-${tab.lang}`"
-          :key="tab.lang"
-          role="tab"
-          :aria-selected="index === selectedIndex"
-          :aria-controls="`panel-${identifier}-${tab.lang}`"
-          :tabindex="index === selectedIndex ? 0 : -1"
-          class="px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-style-primary focus-visible:ring-offset-2 focus-visible:ring-offset-style-bg border-b-2 border-transparent"
-          :class="[
-            index === selectedIndex
-              ? 'border-style-primary text-style-primary'
-              : 'border-transparent text-style-secondary-text hover:text-style-text',
-          ]"
-          @click="selectTab(index)"
-          @keydown="handleKeydown($event, index)"
-        >
-          {{ tab.label }}
-        </button>
-      </div>
-
-      <div
+  <div
+    v-if="tabs.length > 0"
+    class="not-prose"
+  >
+    <div
+      role="tablist"
+      :aria-label="`Code implementations for ${identifier}`"
+      class="flex border-b border-style-primary-border mb-2"
+    >
+      <button
         v-for="(tab, index) in tabs"
+        :id="`tab-${identifier}-${tab.lang}`"
         :key="tab.lang"
+        role="tab"
+        :aria-selected="index === selectedIndex"
+        :aria-controls="`panel-${identifier}-${tab.lang}`"
+        :tabindex="index === selectedIndex ? 0 : -1"
+        class="px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-style-secondary-text focus-visible:ring-offset-2 focus-visible:ring-offset-site-bg border-b-2 border-transparent"
+        :class="[
+          index === selectedIndex
+            ? 'border-style-primary-border text-primary'
+            : 'border-transparent text-style-secondary-text hover:text-style-primary-text',
+        ]"
+        @click="selectTab(index)"
+        @keydown="handleKeydown($event, index)"
       >
-        <div
-          :id="`panel-${identifier}-${tab.lang}`"
-          role="tabpanel"
-          :aria-labelledby="`tab-${identifier}-${tab.lang}`"
-          :hidden="index === selectedIndex ? undefined : true"
-          tabindex="0"
-          class="overflow-x-auto rounded-md border border-style-primary-border bg-style-code-bg p-4"
-        >
-          <pre class="m-0"><code v-html="tab.highlightedHtml" /></pre>
-        </div>
-      </div>
-    </template>
+        {{ tab.label }}
+      </button>
+    </div>
 
     <div
-      v-else
-      class="debug"
-      style="border:1px solid red;padding:8px;margin:8px;"
+      v-for="(tab, index) in tabs"
+      :id="`panel-${identifier}-${tab.lang}`"
+      :key="tab.lang"
+      role="tabpanel"
+      :aria-labelledby="`tab-${identifier}-${tab.lang}`"
+      :hidden="index === selectedIndex ? undefined : true"
+      tabindex="0"
+      class="overflow-x-auto rounded-md border border-style-primary-border bg-site-bg p-4"
     >
-      Debug: tabs.length = {{ tabs.length }}, tabsJson length = {{ props.tabsJson?.length || 0 }}, tabsJson preview = {{ props.tabsJson?.slice(0, 100) || 'undefined' }}
+      <!-- Shiki's codeToHtml already returns a full <pre class="shiki"><code> block. -->
+      <div
+        class="solution-code"
+        v-html="tab.highlightedHtml"
+      />
     </div>
   </div>
 </template>
 
 <style scoped>
-/* The component uses Tailwind utilities via the global stylesheet.
- * All theme-aware colors come from CSS variables (--color-style-*),
- * and the highlighted code uses --shiki-* variables from code_tokens.css.
- * Root `not-prose` prevents Tailwind Typography from applying article
- * styles to the tab chrome and code panels. */
+/* v-html output is outside the scoped-attribute boundary, so it is reached with :deep(). */
+.solution-code :deep(pre) {
+  margin: 0;
+  padding: 0;
+  background-color: transparent;
+}
 </style>

@@ -1,55 +1,42 @@
+/*
+ * Shiki CSS-variable token palette.
+ *
+ * Each block re-declares the `--shiki-*` variables for one theme class.
+ * The theme class lives on `document.documentElement` (see ThemeSelector.astro),
+ * so switching themes recolors already-highlighted code without re-highlighting.
+ *
+ * The palettes are written as explicit colors on purpose: the repository's
+ * design tokens are Tailwind v4 `@theme` values, which are emitted only when a
+ * utility consumes them; referencing them here would silently produce invalid
+ * custom properties (an unhighlighted code block) whenever a token is unused.
+ *
+ * Contrast: every foreground token clears 4.5:1 against its background.
+ */
+
+/* Default theme (no class on <html>) is LeetCode dark. */
 :root,
 html:not(.leetcode-light):not(.google):not(.microsoft):not(.twitter) {
-  --shiki-foreground: var(--color-style-text);
-  --shiki-background: var(--color-style-bg);
-  --shiki-token-comment: var(--color-style-text-muted);
-  --shiki-token-keyword: var(--color-style-primary);
-  --shiki-token-string: var(--color-style-success);
-  --shiki-token-constant: var(--color-style-warning);
-  --shiki-token-function: var(--color-style-info);
-  --shiki-token-punctuation: var(--color-style-text);
+  --shiki-foreground: #e6edf3;
+  --shiki-background: transparent;
+  --shiki-token-comment: #8b949e;
+  --shiki-token-keyword: #ff7b72;
+  --shiki-token-string: #a5d6ff;
+  --shiki-token-constant: #79c0ff;
+  --shiki-token-function: #d2a8ff;
+  --shiki-token-punctuation: #e6edf3;
 }
 
-html.leetcode-light {
-  --shiki-foreground: var(--color-style-text);
-  --shiki-background: var(--color-style-bg);
-  --shiki-token-comment: var(--color-style-text-muted);
-  --shiki-token-keyword: var(--color-style-primary);
-  --shiki-token-string: var(--color-style-success);
-  --shiki-token-constant: var(--color-style-warning);
-  --shiki-token-function: var(--color-style-info);
-  --shiki-token-punctuation: var(--color-style-text);
-}
-
-html.google {
-  --shiki-foreground: var(--color-style-text);
-  --shiki-background: var(--color-style-bg);
-  --shiki-token-comment: var(--color-style-text-muted);
-  --shiki-token-keyword: var(--color-style-primary);
-  --shiki-token-string: var(--color-style-success);
-  --shiki-token-constant: var(--color-style-warning);
-  --shiki-token-function: var(--color-style-info);
-  --shiki-token-punctuation: var(--color-style-text);
-}
-
-html.microsoft {
-  --shiki-foreground: var(--color-style-text);
-  --shiki-background: var(--color-style-bg);
-  --shiki-token-comment: var(--color-style-text-muted);
-  --shiki-token-keyword: var(--color-style-primary);
-  --shiki-token-string: var(--color-style-success);
-  --shiki-token-constant: var(--color-style-warning);
-  --shiki-token-function: var(--color-style-info);
-  --shiki-token-punctuation: var(--color-style-text);
-}
-
+/* Google, Microsoft, Twitter and LeetCode Light all build on color_light.css. */
+html.leetcode-light,
+html.google,
+html.microsoft,
 html.twitter {
-  --shiki-foreground: var(--color-style-text);
-  --shiki-background: var(--color-style-bg);
-  --shiki-token-comment: var(--color-style-text-muted);
-  --shiki-token-keyword: var(--color-style-primary);
-  --shiki-token-string: var(--color-style-success);
-  --shiki-token-constant: var(--color-style-warning);
-  --shiki-token-function: var(--color-style-info);
-  --shiki-token-punctuation: var(--color-style-text);
+  --shiki-foreground: #24292f;
+  --shiki-background: transparent;
+  --shiki-token-comment: #6e7781;
+  --shiki-token-keyword: #cf222e;
+  --shiki-token-string: #0a3069;
+  --shiki-token-constant: #0550ae;
+  --shiki-token-function: #6639ba;
+  --shiki-token-punctuation: #24292f;
 }

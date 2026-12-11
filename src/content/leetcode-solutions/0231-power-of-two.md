@@ -141,6 +141,8 @@ As result, n is a power of two if and only if n > 0 and n & (n-1) = 0.
 
 #### Solutions
 
+<!-- solution-code-tabs -->
+
 ```go
 func isPowerOfTwo(n int) bool {
 	return n > 0 && n&(n-1) == 0
@@ -151,4 +153,4 @@ func isPowerOfTwo(n int) bool {
 
 - **Time Complexity**: `O(1)`.
 
-<!-- solution-code-tabs -->
+
