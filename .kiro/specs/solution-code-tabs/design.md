@@ -195,7 +195,8 @@ change.
   }
 
   export interface CodeTabsProps {
-    readonly tabs: readonly SolutionCodeTab[]
+    /** Tabs serialized as JSON by the Astro entry point before crossing the island boundary. */
+    readonly tabsJson: string
     readonly identifier: string
   }
   ```
@@ -203,6 +204,12 @@ change.
   `content` is the untransformed source required by 6.2 and 6.5 and is what tests assert against;
   `highlightedHtml` is the build-time rendering of `content`. Both travel together so the served
   markup and the verified contract cannot diverge.
+
+  `CodeTabsProps.tabsJson` is a JSON string rather than a `readonly SolutionCodeTab[]` prop: the
+  entry point serializes the array once, so the island never depends on Astro's prop-shape
+  serialization and a change to how props cross that boundary cannot break the viewer. The
+  `SolutionCodeTab` contract itself is unchanged, and the island parses `tabsJson` with a
+  fallback to `[]` on malformed input.
 - **Location**: `src/types/solution.ts`
 
 ### Solutions Resolver
@@ -363,8 +370,9 @@ survives (4.2).
 | --- | --- | --- |
 | Solution directory missing for an embedding problem | Build log warning | Resolver returns `[]`; page renders the article without the viewer; build succeeds (5.4, 6.6) |
 | Directory unreadable (permissions, I/O) | Build log warning | Same as above; the article is never broken by store access (5.4) |
-| Implementation file empty or whitespace-only | Silent | Language treated as unimplemented and its tab omitted (5.3) |
-| Unsupported file in the problem directory (`README.md`, `.txt`, stray source) | Silent | Excluded from tabs; no tab, no error (6.4) |
+| Implementation file empty or whitespace-only | Silent per file | Language treated as unimplemented and its tab omitted (5.3) |
+| Unsupported file in the problem directory (`README.md`, `.txt`, stray source) | Silent per file | Excluded from tabs; no tab, no error (6.4) |
+| Directory readable but no supported implementation survives filtering (absent, blank, or unsupported files only) | Build log warning | One aggregate warning, then `[]`; the page renders without the viewer and the build succeeds (5.3, 6.4, 6.6) |
 | Two files resolving to the same language | Impossible by construction | Exact filename match `<identifier>.<ext>` admits one candidate per extension |
 | Shiki fails to highlight a language or source | Build error | Fails `pnpm build` rather than shipping unhighlighted code; gate 8.3 catches it before deploy |
 | Unknown theme class at runtime | Silent | `--shiki-*` fall back to the `:root` dark palette, so code stays legible (4.1) |
@@ -392,6 +400,20 @@ survives (4.2).
 | `pnpm-lock.yaml` | modify | Lockfile regeneration for the new dependencies |
 | `eslint.config.js` | modify | Flat config block for `**/*.vue` with `vue-eslint-parser` + the TypeScript parser |
 
+### Remediation outside the feature boundary (type/config only)
+
+The type-check gate (8.2) surfaced a pre-existing build-tooling defect unrelated to this feature:
+`tsconfig.json` overrode Astro's preset with `module`/`moduleResolution: "NodeNext"`, which cannot
+resolve the `@/*` alias (`ts(2307)`) and masked five latent type errors. The repairs below carry no
+runtime behaviour change and land in their own tooling commit, separate from the feature commits.
+
+| File | Change | Why |
+| --- | --- | --- |
+| `tsconfig.json` | drop the `module`/`moduleResolution` overrides | Restores the Astro preset (`ESNext`/`Bundler`) so `@/*` resolves |
+| `src/components/post/PostList.astro` | type `Props.posts` as `CollectionEntry<'leetcode-solutions'>[]` | `CollectionEntry<any>` collapses to `unknown[]` |
+| `src/pages/[slug].astro` | declare `Props` as `{ entry: CollectionEntry<'leetcode-solutions'> }` | Astro passes a props object, not the entry itself |
+| `src/pages/images/[slug].png.ts` | null-safe `site`, `params.slug`, and the `Response` body | Latent type errors unmasked by the tsconfig fix; OG images still build |
+
 ## Testing Strategy
 
 The repository has no test runner and no `test` script, and adding one is out of boundary. Verification
@@ -407,8 +429,8 @@ verified and why it matters.
     proves 6.4.
   - Byte fidelity: `content` equals the file read as UTF-8, including tabs and trailing newline —
     proves 3.1 and 6.5 at the source of truth.
-  - Absent directory, and a directory with zero supported files, both return `[]` without throwing —
-    proves 5.4 and 6.6.
+  - Absent directory, and a directory with zero supported files, both return `[]` without throwing
+    and log exactly one warning — proves 5.4 and 6.6.
 - **Integration** (build-output assertions against `dist/`):
   - A page that embeds the component contains `role="tablist"`, one `role="tab"` per implementation,
     `role="tabpanel"` per implementation, `aria-selected="true"` on exactly the first, and `hidden` on
