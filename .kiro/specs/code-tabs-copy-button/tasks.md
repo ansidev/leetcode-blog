@@ -94,7 +94,7 @@
   - _Depends: 3.3_
   - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5_
 
-- [ ] 4.2 Functional clipboard verification in the browser
+- [x] 4.2 Functional clipboard verification in the browser
   - Exercise the secure-context copy for byte fidelity including indentation and blank lines, then
     the switch-then-copy path, then a blocked clipboard that must never report success, then the
     non-secure LAN-HTTP fallback with focus and scroll preserved, then a repeat activation during
