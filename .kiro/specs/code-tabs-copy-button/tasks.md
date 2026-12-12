@@ -64,7 +64,7 @@
   - _Depends: 2, 3.1_
   - _Requirements: 1.2, 1.3, 1.4, 3.1, 3.2, 3.3, 3.4, 3.5, 4.4, 4.5_
 
-- [ ] 3.3 Style the control for every theme and narrow widths
+- [x] 3.3 Style the control for every theme and narrow widths
   - Colour the control through the same theme-token mixing recipe the tabs already use, add a focus
     indicator distinct from the default and confirmed appearances, and take the confirmed and failed
     accents from theme status colours only for the glyph and border — the status colours miss 4.5:1

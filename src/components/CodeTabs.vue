@@ -223,7 +223,7 @@ function handleKeydown(event: KeyboardEvent, index: number) {
             d="M6.146 7.146a.5.5 0 0 1 .708 0L8 8.293l1.146-1.147a.5.5 0 1 1 .708.708L8.707 9l1.147 1.146a.5.5 0 0 1-.708.708L8 9.707l-1.146 1.147a.5.5 0 0 1-.708-.708L7.293 9L6.146 7.854a.5.5 0 0 1 0-.708"
           /><path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1z" /><path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0z" /></g>
         </svg>
-        <span>{{ copyVisibleLabel }}</span>
+        <span class="code-tabs__copy-label">{{ copyVisibleLabel }}</span>
       </button>
     </div>
 
@@ -270,7 +270,12 @@ function handleKeydown(event: KeyboardEvent, index: number) {
  * against --color-site-bg (kept in use by bg-site-bg on the panel, so the
  * token is always emitted into :root) stays neutral in every theme and
  * follows a live theme switch without a reload. The copy control reuses that
- * same recipe so it belongs to the viewer in every theme.
+ * same recipe for its text, border and hover surface so it belongs to the
+ * viewer in every theme, and only its outcome accent departs from it: the
+ * status colours (--c-leetcode-easy/--c-leetcode-hard) reach 2.8:1 and 3.6:1
+ * against the light theme's surface, so they colour the glyph and the border
+ * while the label keeps the primary-text mix and the state text carries the
+ * meaning. Nothing here is a fixed colour, so a live theme switch repaints.
  */
 .code-tabs {
   overflow: hidden;
@@ -334,20 +339,34 @@ function handleKeydown(event: KeyboardEvent, index: number) {
 }
 
 .code-tabs__tab:focus-visible,
-.code-tabs__copy:focus-visible,
 .code-tabs__panel:focus-visible {
   outline: 2px solid var(--color-primary, #ffa116);
   outline-offset: 2px;
 }
 
-/* Trailing control; margin-left pushes it to the end without absolute positioning. */
+/*
+ * Trailing control; margin-left pushes it to the end without absolute
+ * positioning, so it can never sit over the code panel.
+ *
+ * The inline size is reserved for the longest label: "Copy failed" needs
+ * 140.41 px including the state border against this control's 14 px font, so
+ * 10.25em (143.5 px) reserves it with headroom and a state change swaps the
+ * text without resizing the control -- the header does not reflow. The min()
+ * lets a viewer narrower than that reservation shrink the control instead of
+ * pushing it past the header. box-sizing keeps the state border inside the
+ * reserved size.
+ */
 .code-tabs__copy {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 0.375rem;
+  box-sizing: border-box;
+  min-inline-size: min(10.25em, 100%);
   min-height: 44px;
   margin-left: auto;
   padding: 0.5rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--color-style-primary-text) 16%, transparent);
   border-radius: 0.5rem;
   font-size: 0.875rem;
   font-weight: 500;
@@ -356,12 +375,51 @@ function handleKeydown(event: KeyboardEvent, index: number) {
   cursor: pointer;
   transition:
     color 150ms ease,
+    border-color 150ms ease,
     background-color 150ms ease;
 }
 
 .code-tabs__copy:hover {
   color: var(--color-style-primary-text);
   background-color: color-mix(in srgb, var(--color-style-primary-text) 10%, transparent);
+}
+
+/* The label never takes the status accent; only the glyph and the border do. */
+.code-tabs__copy-label {
+  color: color-mix(in srgb, var(--color-style-primary-text) 70%, var(--color-site-bg));
+}
+
+.code-tabs__copy:hover .code-tabs__copy-label {
+  color: var(--color-style-primary-text);
+}
+
+/*
+ * Outcome accents, glyph and border only. The glyph mixes the status colour
+ * towards the theme's primary text so it keeps the hue but stays a visible
+ * graphic in both themes (the bare token is 2.4:1 against the light header and
+ * 5.25:1 against the dark one); the label keeps the primary-text mix. Compound
+ * selectors so the accent survives the hover rule above, which sets the same
+ * specificity.
+ */
+.code-tabs__copy.code-tabs__copy--copied {
+  color: color-mix(in srgb, var(--c-leetcode-easy) 70%, var(--color-style-primary-text));
+  border-color: color-mix(in srgb, var(--c-leetcode-easy) 70%, transparent);
+}
+
+.code-tabs__copy.code-tabs__copy--failed {
+  color: color-mix(in srgb, var(--c-leetcode-hard) 70%, var(--color-style-primary-text));
+  border-color: color-mix(in srgb, var(--c-leetcode-hard) 70%, transparent);
+}
+
+/*
+ * A wider ring plus a soft halo, so the focus indicator stays distinguishable
+ * from the control's default border and from the copied/failed accents that
+ * recolour that border (Requirement 4.6). The outline itself is kept.
+ */
+.code-tabs__copy:focus-visible {
+  outline: 3px solid var(--color-primary, #ffa116);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary, #ffa116) 45%, transparent);
 }
 
 .code-tabs__copy-icon {
