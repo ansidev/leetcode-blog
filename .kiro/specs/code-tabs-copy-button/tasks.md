@@ -83,7 +83,7 @@
   - _Requirements: 4.5, 4.6, 5.1, 5.2, 5.3, 5.4, 5.5_
 
 - [ ] 4. Verification
-- [ ] 4.1 Static gates and production build
+- [x] 4.1 Static gates and production build
   - Run the lint gate, the type-check gate, and the production build; confirm the dependency manifest
     is unchanged by the feature.
   - Done when all three commands exit zero and the built page for the two-language problem contains
