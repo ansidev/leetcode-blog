@@ -31,7 +31,7 @@
   - _Requirements: 1.2, 1.4, 2.1, 2.2, 2.3, 2.4_
 
 - [ ] 3. Add the copy control to the tab header
-- [ ] 3.1 (P) Add the control and its accessible naming
+- [x] 3.1 (P) Add the control and its accessible naming
   - Restructure the viewer's header into a wrapper that holds the tab set and a trailing copy
     button, moving the existing header layout and spacing rules onto that wrapper with no visual
     change to the tabs, and keeping the tab set's own children limited to tabs.
