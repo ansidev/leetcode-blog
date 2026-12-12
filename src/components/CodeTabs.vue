@@ -1,7 +1,12 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 
 import type { CodeTabsProps, SolutionCodeTab } from '@/types/solution'
+import { type CopyOutcome, copyTextToClipboard } from '@/utils/clipboard'
+
+type CopyStatus = 'idle' | 'copied' | 'failed'
+
+const COPY_FEEDBACK_MS = 2000
 
 const props = defineProps<CodeTabsProps>()
 
@@ -18,16 +23,92 @@ const selectedIndex = ref(0)
 const activeTab = computed<SolutionCodeTab | undefined>(() => tabs.value[selectedIndex.value])
 
 // Name the action and the language it applies to; derived from activeTab so it
-// follows a language change (Requirement 4.1).
+// follows a language change (Requirement 4.1). The accessible name states the
+// action and is therefore stable across feedback states.
 const copyLabel = computed(() =>
   activeTab.value
     ? `Copy ${activeTab.value.label} implementation to clipboard`
     : 'Copy implementation to clipboard',
 )
 
+const copyStatus = ref<CopyStatus>('idle')
+let resetTimer: ReturnType<typeof setTimeout> | undefined
+let disposed = false
+
+// Visible label per state: the text, not the colour, carries the meaning.
+const copyVisibleLabel = computed(() => {
+  switch (copyStatus.value) {
+    case 'copied':
+      return 'Copied'
+    case 'failed':
+      return 'Copy failed'
+    default:
+      return 'Copy'
+  }
+})
+
+const announcement = computed(() => {
+  const label = activeTab.value?.label ?? ''
+  switch (copyStatus.value) {
+    case 'copied':
+      return `Copied ${label} implementation`
+    case 'failed':
+      return `Could not copy ${label} implementation`
+    default:
+      return ''
+  }
+})
+
+// Cancel the pending reset and return to the default appearance; every path back
+// to idle goes through here so no timer is ever left to fire later.
+function clearFeedback(): void {
+  if (resetTimer !== undefined) {
+    clearTimeout(resetTimer)
+    resetTimer = undefined
+  }
+  copyStatus.value = 'idle'
+}
+
+async function handleCopy(): Promise<void> {
+  // Clear first so a repeat activation restarts the period from zero.
+  clearFeedback()
+
+  const tab = activeTab.value
+  if (!tab) return
+
+  // Read the presented tab's source at activation time, never a cached copy, so a
+  // freshly switched language is the one copied (Requirement 1.3).
+  const outcome: CopyOutcome = await copyTextToClipboard(tab.content).catch(() => 'failed')
+
+  // The island may have unmounted while the copy was in flight; an in-flight
+  // continuation must not resurrect feedback after that.
+  if (disposed) return
+
+  // An overlapping earlier activation can resolve after this one started; cancel
+  // the timer it armed so the visible period is not trimmed by a stale handle.
+  if (resetTimer !== undefined) {
+    clearTimeout(resetTimer)
+    resetTimer = undefined
+  }
+
+  copyStatus.value = outcome
+  resetTimer = setTimeout(() => {
+    resetTimer = undefined
+    copyStatus.value = 'idle'
+  }, COPY_FEEDBACK_MS)
+}
+
+// The only writer of selectedIndex; the click handler and the keyboard handler
+// both route through it so either path clears a showing outcome (Requirement 3.3).
 function selectTab(index: number) {
+  clearFeedback()
   selectedIndex.value = index
 }
+
+onBeforeUnmount(() => {
+  disposed = true
+  clearFeedback()
+})
 
 function handleKeydown(event: KeyboardEvent, index: number) {
   const tabsArray = tabs.value
@@ -54,7 +135,7 @@ function handleKeydown(event: KeyboardEvent, index: number) {
     default:
       return
   }
-  selectedIndex.value = nextIndex
+  selectTab(nextIndex)
   nextTick(() => {
     const tab = document.getElementById(`tab-${props.identifier}-${tabsArray[nextIndex].lang}`)
     tab?.focus()
@@ -94,15 +175,20 @@ function handleKeydown(event: KeyboardEvent, index: number) {
       <!--
         Native button with no tabindex override, after the tablist in DOM order,
         so one forward Tab from the tab set reaches it (Requirements 4.2, 4.3).
-        Glyph body inlined from @iconify-json/bi (clipboard); the icon set is a
-        build-time, .astro-only dependency and must not enter this island bundle.
+        Glyph bodies inlined from @iconify-json/bi (clipboard, clipboard-check,
+        clipboard-x); the icon set is a build-time, .astro-only dependency and
+        must not enter this island bundle. The label text, not the glyph colour,
+        carries the outcome (Requirements 3.2, 4.5).
       -->
       <button
         type="button"
         :aria-label="copyLabel"
         class="code-tabs__copy"
+        :class="`code-tabs__copy--${copyStatus}`"
+        @click="handleCopy"
       >
         <svg
+          v-if="copyStatus === 'idle'"
           viewBox="0 0 16 16"
           fill="currentColor"
           aria-hidden="true"
@@ -111,8 +197,49 @@ function handleKeydown(event: KeyboardEvent, index: number) {
         >
           <g fill="currentColor"><path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1z" /><path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0z" /></g>
         </svg>
-        <span>Copy</span>
+        <svg
+          v-else-if="copyStatus === 'copied'"
+          viewBox="0 0 16 16"
+          fill="currentColor"
+          aria-hidden="true"
+          focusable="false"
+          class="code-tabs__copy-icon"
+        >
+          <g fill="currentColor"><path
+            fill-rule="evenodd"
+            d="M10.854 7.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 9.793l2.646-2.647a.5.5 0 0 1 .708 0"
+          /><path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1z" /><path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0z" /></g>
+        </svg>
+        <svg
+          v-else
+          viewBox="0 0 16 16"
+          fill="currentColor"
+          aria-hidden="true"
+          focusable="false"
+          class="code-tabs__copy-icon"
+        >
+          <g fill="currentColor"><path
+            fill-rule="evenodd"
+            d="M6.146 7.146a.5.5 0 0 1 .708 0L8 8.293l1.146-1.147a.5.5 0 1 1 .708.708L8.707 9l1.147 1.146a.5.5 0 0 1-.708.708L8 9.707l-1.146 1.147a.5.5 0 0 1-.708-.708L7.293 9L6.146 7.854a.5.5 0 0 1 0-.708"
+          /><path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1z" /><path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0z" /></g>
+        </svg>
+        <span>{{ copyVisibleLabel }}</span>
       </button>
+    </div>
+
+    <!--
+      Outcome announcement for assistive technology. It sits after the header so
+      it is not part of the tab set's or the control's accessible name, and it is
+      clipped rather than hidden so the live region stays in the accessibility
+      tree and text changes are announced (Requirement 4.4).
+    -->
+    <div
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      class="code-tabs__status"
+    >
+      {{ announcement }}
     </div>
 
     <div
@@ -241,6 +368,24 @@ function handleKeydown(event: KeyboardEvent, index: number) {
   flex: none;
   width: 1rem;
   height: 1rem;
+}
+
+/*
+ * Visually hidden but still rendered and exposed: display:none or
+ * visibility:hidden would remove the live region from the accessibility tree
+ * and its text changes would never be announced.
+ */
+.code-tabs__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .code-tabs__panel {

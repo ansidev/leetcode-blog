@@ -47,7 +47,7 @@
   - _Boundary: Copy control_
   - _Requirements: 1.1, 1.5, 1.6, 4.1, 4.2, 4.3_
 
-- [ ] 3.2 Wire copying and the transient feedback
+- [x] 3.2 Wire copying and the transient feedback
   - On activation, copy the presented tab's stored source, read at that moment rather than cached, so
     a freshly switched language is the one copied.
   - Drive a three-state feedback (idle, copied, failed) solely from the adapter's reported outcome,
@@ -125,3 +125,17 @@
   - _Boundary: Verification_
   - _Depends: 4.1_
   - _Requirements: 3.1, 3.3, 5.1, 5.2, 5.3, 5.4, 5.5, 6.5_
+
+## Implementation Notes
+
+- The built HTML is minified with unquoted attribute values (`role=tablist`, `role=status`,
+  `aria-live=polite`), so grep the built page for the unquoted form when checking 4.1.
+- The two state-conditional labels (`Copied`, `Copy failed`) live in the island chunk under
+  `dist/_astro/CodeTabs.*.js`, not in the server-rendered HTML; only the idle `Copy` is in the page.
+- `@iconify-json/bi` glyph bodies are copied into the SFC verbatim; the icon JSON must never be
+  imported into the island (it would pull the whole set into the client bundle).
+- `client:visible` means the island hydrates only after scroll, so any browser check must scroll the
+  viewer into view before asserting interactivity.
+- Automated browsers deny `navigator.clipboard.writeText` (NotAllowedError) and
+  `execCommand('copy')` returns false, so a headless run reports `Copy failed` by design; success is
+  verified by stubbing the adapter's write or by a real user gesture.
