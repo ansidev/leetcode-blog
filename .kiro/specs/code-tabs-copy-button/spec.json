@@ -1,0 +1,22 @@
+{
+  "feature_name": "code-tabs-copy-button",
+  "created_at": "2026-12-11T17:14:15Z",
+  "updated_at": "2026-12-11T19:48:03Z",
+  "language": "en",
+  "phase": "tasks-generated",
+  "issue": "LCB-4",
+  "approvals": {
+    "requirements": {
+      "generated": true,
+      "approved": true
+    },
+    "design": {
+      "generated": true,
+      "approved": true
+    },
+    "tasks": {
+      "generated": true,
+      "approved": true
+    }
+  }
+}
