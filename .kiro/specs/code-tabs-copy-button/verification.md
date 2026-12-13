@@ -340,3 +340,22 @@ below its reservation on narrower viewers. `pnpm lint` and `pnpm build` both exi
 **Retail check for the owner:** on the rebuilt page, `VO+Space` the copy button — the VO rectangle
 should now sit on the button border through `Copied` and the 2 s reset. The DOM/geometry contract
 above is closed; the spoken confirmation already passed and is unaffected by CSS.
+
+### Follow-up — narrower control sized to "Copied" (owner request)
+
+The owner asked for the control width decreased to fit "Copied" and its icon. The slot reservation
+dropped from `min(10.25em, 100%)` (143.5 px, sized to "Copy failed") to `min(7.25em, 100%)`
+(101.5 px at 14 px; "Copied" + icon + padding + border need 98.41 px). Verified on the rebuilt page
+with the same held-state fixture (feedback timer raised to 600 s; failure row via a fixture whose
+write resolves `failed`):
+
+| state | box (was 143.5 px in all states) | fits |
+| ----- | -------------------------------- | ---- |
+| idle (`Copy`) | `x=1017 w=101.5` | yes |
+| copied (`Copied` + check icon) | `x=1017 w=101.5` — unchanged | yes, snug (screenshot) |
+| failed (`Copy failed`) | `x=978.09 w=140.41` — grows leftwards past the reservation | yes, unclipped (screenshot) |
+
+At a 320 px mobile viewport the failed control measures `x=137.59 w=140.41`, right edge flush with
+the header padding edge on its own wrapped row, nothing clipped (screenshot). Idle -> copied — the
+transition behind the VoiceOver rectangle report — keeps a constant border box; only the transient
+failure state is wider than the reservation. `pnpm lint` and `pnpm build` both exit 0.
