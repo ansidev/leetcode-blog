@@ -78,11 +78,18 @@ async function handleCopy(): Promise<void> {
 
   // Read the presented tab's source at activation time, never a cached copy, so a
   // freshly switched language is the one copied (Requirement 1.3).
+  const activatedIndex = selectedIndex.value
   const outcome: CopyOutcome = await copyTextToClipboard(tab.content).catch(() => 'failed')
 
   // The island may have unmounted while the copy was in flight; an in-flight
   // continuation must not resurrect feedback after that.
   if (disposed) return
+
+  // The reader may have switched language while the write was still in flight.
+  // Its outcome belongs to a language that is no longer presented, so showing it
+  // would leave a notice that a tab switch was supposed to clear and would
+  // announce the copied language's outcome under the wrong name (Requirement 3.3).
+  if (activatedIndex !== selectedIndex.value) return
 
   // An overlapping earlier activation can resolve after this one started; cancel
   // the timer it armed so the visible period is not trimmed by a stale handle.

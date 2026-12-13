@@ -173,6 +173,12 @@ graph TB
     continuation returns without setting `CopyStatus` or starting a timer once it is set. This keeps
     the "no stale feedback after unmount" guarantee true for in-flight copies, not only for a timer
     that was already pending.
+  - **Superseded-activation guard**: `handleCopy` also records `selectedIndex` at activation and
+    compares it after the await. A tab switch during the in-flight window means the outcome belongs
+    to a language that is no longer presented, so the continuation returns without setting
+    `CopyStatus` or starting a timer. Without it the resolved outcome would resurrect a notice that
+    `selectTab` had already cleared, and — because the announcement text is derived from `activeTab`
+    — it would name the newly presented language while the previously presented one was copied.
 - **Location**: `src/components/CodeTabs.vue` (modified) — `script setup`.
 
 ## Data Models
@@ -202,7 +208,9 @@ stateDiagram-v2
 ```
 
 Key decisions: the state machine is driven only by the writer's outcome (no optimistic success), and
-every transition to `idle` cancels the timer rather than leaving it to fire later.
+every transition to `idle` cancels the timer rather than leaving it to fire later. A copy whose
+language is no longer presented never re-enters `copied` or `failed`: the tab switch wins, and the
+resolved outcome is dropped.
 
 ## Error Handling
 
@@ -213,6 +221,7 @@ every transition to `idle` cancels the timer rather than leaving it to fire late
 | Fallback unavailable or refuses | `execCommand` throws or returns `false` | Resolve `'failed'`; the control shows `Copy failed` and announces `Could not copy …` |
 | Writer unexpectedly throws | `try/catch` inside the writer and around the call in `handleCopy` | Resolve `'failed'`; feedback still reverts after the period |
 | Active tab missing (defensive, e.g. empty tabs) | `activeTab` undefined | No copy, no state change |
+| Language switched mid-flight | `selectedIndex` differs from the value recorded at activation | Discard the outcome; no `CopyStatus` change, no timer, no announcement |
 | Reader leaves mid-feedback | component unmount | Pending timer cancelled; `disposed` flag blocks an in-flight continuation; no announcement after unmount |
 | Tab switched mid-feedback | `selectTab` (click or keyboard) | Feedback cleared and timer cancelled before the new state |
 

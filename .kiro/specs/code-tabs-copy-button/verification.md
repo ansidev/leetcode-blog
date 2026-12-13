@@ -135,15 +135,18 @@ were stopped; no listening ports or browser processes were left behind.
 
 ### Residue — genuinely human, still open
 
-1. **A screen reader actually speaking the outcome.** Cra drives trusted input but cannot run a
-   VoiceOver session. The DOM-level facts (live region present, clipped not hidden, text transitions)
-   are recorded in Task 4.2; "VoiceOver says it" still needs a person with VoiceOver on.
-2. **A third theme beyond light and dark** (`google`, `microsoft` or `twitter`), and the perceptual
-   judgement that the copied/failed accents read as green/red without relying on the label.
-3. **The 2000 ms window.** See limitations: Req 3.3 (switching tabs *mid-feedback*) and the
-   "theme switch *while feedback is showing*" phrasing are not directly observable through this
-   harness. What was exercised is the behaviour that survives the window (name follows the language,
-   the presented language survives a theme switch).
+Closed by the second pass (2026-12-13, see below): the third theme, the 2000 ms window, Req 3.3
+mid-feedback switching, the theme switch *while showing*, and the accessibility-tree exposure of the
+announcement. What is left:
+
+1. **A screen reader actually speaking the outcome.** The second pass read the platform
+   accessibility tree — `status` containing `StaticText "Could not copy Go implementation"` — which is
+   what VoiceOver consumes, but nobody has heard it. This container cannot drive VoiceOver:
+   `osascript` reports `UI elements enabled` = **false** (no assistive-access grant), so the speech
+   act needs a person. Procedure in the second pass, *Remaining human step*.
+2. **A human glance at the captures.** Three third-theme captures are on disk
+   (`/tmp/lcb4-shot-microsoft-idle.png`, `-twitter-copied.png`, `-google-failed.png`); the judgement
+   that the copied/failed accents read as green/red without relying on the label is perceptual.
 
 ### Limitations of this run
 
@@ -164,3 +167,146 @@ were stopped; no listening ports or browser processes were left behind.
 
 Cleanup: the windowless page was closed and the preview server on
 `:43220` was stopped; no other port or process was left behind.
+
+## Second pass — the 2000 ms window, Req 3.3, a third theme, and the accessibility tree
+
+- **Feature**: `code-tabs-copy-button` · **Branch**: `LCB-4` · **Date**: 2026-12-13
+- **Build under test**: `pnpm build` of the working tree **after** the superseded-activation fix, served
+  by `pnpm preview --port 43230 --host 127.0.0.1`
+- **Harness**: `agent-browser` (Chrome, `eval` + `snapshot`), a real browser with page-side JavaScript
+  available — the opposite trade-off from the Cra pass, which had trusted input but no script. The
+  clipboard itself is never asserted here; the writer is stubbed where a specific outcome is needed,
+  which is exactly what lets the states be held still long enough to measure.
+- **Gates re-run on this tree**: `pnpm lint` → `EXIT=0` (0 errors, 1 pre-existing `vue/no-v-html`
+  warning, 1 accepted `document.execCommand` deprecation hint); `pnpm build` → `EXIT=0`, 26 pages.
+
+### Defect found by the validation pass, and its fix
+
+The first pass's review found that a copy still in flight when the reader switches languages resolved
+afterwards into `copied` / `failed` — resurrecting a notice `selectTab` had already cleared and
+announcing the outcome under the *newly presented* language's name. Reproduced before the fix and
+re-checked after it, with `navigator.clipboard.writeText` stubbed to settle after 600 ms and the Java
+tab clicked immediately after activation:
+
+| | presented | label after the write resolved | announcement | control name |
+| --- | --- | --- | --- | --- |
+| Before the fix | Java | `Copied` (Go was copied) | `Copied Java implementation` | `Copy Java implementation to clipboard` |
+| After the fix | Java | `Copy` | *(empty)* | `Copy Java implementation to clipboard` |
+
+The fix records `selectedIndex` at activation and returns after the await when it has changed
+(`CodeTabs.vue`, `announcement`/`handleCopy`), so the tab switch wins and the resolved outcome is
+dropped. Recorded in `design.md` as the superseded-activation guard.
+
+### The 2000 ms window, sampled (supersedes the "no sub-second sampling" limitation)
+
+Success path, in-page timeline (`label` / announcement / elapsed since activation):
+
+| Elapsed | State | Announcement |
+| ------- | ----- | ------------ |
+| 65 ms | `Copied` | `Copied Java implementation` |
+| 969 ms | `Copied` | `Copied Java implementation` |
+| 1673 ms | `Copied` | `Copied Java implementation` |
+| 2277 ms | `Copy` | *(empty)* |
+
+The notice holds for the whole period and reverts once — Requirement 3.1.
+
+### 4.3 residue — Req 3.3, a showing notice cleared by a language switch
+
+Closure now, inside the window, with the writer forced down both routes so the failure notice is what
+is on screen:
+
+| Path | Before the switch | After the switch |
+| ---- | ----------------- | ---------------- |
+| Click the Java tab at 611 ms | `Copy failed`, `Could not copy Go implementation`, name `Copy Go implementation to clipboard` | `Copy`, no announcement, name `Copy Java implementation to clipboard` (by 735 ms); still idle at 2940 ms, so the old timer left nothing behind |
+| `ArrowRight` on the focused Go tab | `Copy failed`, `Could not copy Go implementation` | `Copy`, no announcement, Java presented, focus still on a tab |
+
+Requirement 3.3 is now observed directly rather than inferred, on both the click and the keyboard
+path, and the cleared notice does not come back when its original timer would have fired.
+
+### 4.4 residue — theme switch *while a notice is showing*
+
+Starting in `leetcode-dark` with `Copy failed` / `Could not copy Go implementation` on screen, the
+theme class on `<html>` was swapped to `microsoft` mid-window: label and announcement unchanged, Go
+still presented, computed label colour changed `color(srgb 0.699971 …)` → `color(srgb 0.345153 …)`,
+`performance.getEntriesByType('navigation').length` still 1 and a `window` marker survived — same
+document, no reload. Requirement 5.2 holds mid-feedback, not only between states.
+
+### 4.4 residue — the third themes, all three, all three states
+
+Measured per theme and state. Accent = glyph colour / border colour (the label deliberately stays on
+the theme's primary-text mix, per design); contrast = label against the composited header surface.
+
+| Theme | `--color-primary` | idle | copied | failed | label contrast |
+| ----- | ----------------- | ---- | ------ | ------ | -------------- |
+| `leetcode-light` | `#ffa116` | `Copy` | `Copied` | `Copy failed` | **5.75:1** |
+| `leetcode-dark` | `#ffa116` | `Copy` | `Copied` | `Copy failed` | **6.97:1** |
+| `google` | `#db2028` | `Copy` | `Copied` | `Copy failed` | **5.75:1** |
+| `microsoft` | `#0067b8` | `Copy` | `Copied` | `Copy failed` | **5.75:1** |
+| `twitter` | `#1d9bf0` | `Copy` | `Copied` | `Copy failed` | **5.75:1** |
+
+- Accents are state-driven, not theme-driven, and identical in every theme: copied glyph `#058278`
+  (light family) / `#48c4b7` (dark) with border `#00ae9a`; failed glyph `#b62647` / `#fd6885` with
+  border `#ff2f54`. The label colour never moves, so text carries the outcome and colour only accents.
+- `google`, `microsoft` and `twitter` are light-family themes: each only overrides `--color-primary`,
+  so their site surface and primary-text tokens are `color_light.css`'s — that is why their contrast is
+  exactly `leetcode-light`'s 5.75:1 rather than a separate number. `--color-primary` is still read and
+  does change per theme (it drives the focus ring), which proves the class swap took effect.
+- Geometry is identical across all five themes and all three states: header height **61 px**, slot
+  **143.5 px**, control widths `81.61` / `98.41` / `140.41` px inside that reservation, no overflow
+  past the slot, control entirely inside the header and entirely above the code panel.
+- Dark contrast here is 6.97:1 against the first pass's 6.88:1. Same label `#b3b2b3`; the difference is
+  how the semi-transparent header surface was composited onto its ancestors (this pass walks the
+  ancestor chain, the Cra pass read a single computed colour). Both clear 4.5:1 several times over.
+
+### 4.3 residue — the accessibility tree, not the DOM
+
+`snapshot` (full ARIA tree, page in the failure state) — the region the first pass could only describe
+structurally is present with its text:
+
+```
+- tablist "Code implementations for 0231-power-of-two"
+  - tab "Go" [selected, ref=e39]
+  - tab "Java" [ref=e40]
+- button "Copy Go implementation to clipboard" [ref=e27]
+  - StaticText "Copy failed"
+- status
+  - StaticText "Could not copy Go implementation"
+- tabpanel "Go" [ref=e28] focusable [tabindex]
+  - generic [ref=e41] focusable [tabindex]
+    - code
+      - StaticText "func isPowerOfTwo(n int) bool {…}"
+```
+
+- `role="status"` maps to an AX `status` node and its text is exposed as `StaticText`, so the
+  announcement reaches assistive technology — the visually-hidden technique (`clip` + `clip-path` +
+  1 px) does not remove it from the tree. When idle, the `status` node is present but empty.
+- The visible state text is in the tree too (`StaticText "Copy failed"` inside the button), so the
+  states are distinguishable by text there as well as visually (Requirement 4.5).
+- The tablist keeps its name, `tab "Go" [selected]`, and `tabpanel "Go"` — the LCB-3 ARIA model is
+  intact under the copy feature.
+- The tree is read with a non-interactive snapshot: `snapshot -i` filters to actionable nodes and
+  therefore omits the `status` region, which is why the first interactive-only read missed it.
+
+### Remaining human step (the only thing this pass could not close)
+
+Hearing VoiceOver speak the announcement. This container reports `osascript` →
+`UI elements enabled` = **false`, so no assistive-access grant exists and VoiceOver cannot be driven
+or observed programmatically. The one-minute procedure, on a machine with VoiceOver on:
+
+1. `pnpm preview --port 43230`, open `http://127.0.0.1:43230/0231-power-of-two/`, scroll the viewer
+   into view, press `⌘F5` to start VoiceOver.
+2. `Tab` to the control (one stop from the selected tab), then `Ctrl+⌥+Space` to activate it.
+3. Confirm VoiceOver speaks the button's name (`Copy Go implementation to clipboard`), then the
+   outcome (`Copied Go implementation` or `Could not copy Go implementation`) within ~2 s, and that
+   focus stays on the control throughout.
+4. Repeat with the Java tab selected to confirm the spoken name follows the language.
+
+### Evidence artefacts
+
+- `/tmp/lcb4-shot-microsoft-idle.png` — `microsoft`, idle (`Copy`).
+- `/tmp/lcb4-shot-twitter-copied.png` — `twitter`, success (`Copied`, teal accent).
+- `/tmp/lcb4-shot-google-failed.png` — `google`, failure (`Copy failed`, red accent).
+- `/tmp/lcb4-ax2.txt` — the full ARIA tree quoted above.
+
+Cleanup: the browser tab was released, the stubbed writer and `execCommand` restored, the theme
+returned to `leetcode-dark`, and the preview server on `:43230` stopped.

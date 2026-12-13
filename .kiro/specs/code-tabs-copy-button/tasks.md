@@ -112,14 +112,22 @@
     are distinguishable by text.
   - **Progress (Cra-driven Chrome E2E, recorded in verification.md):** keyboard path (one Tab from the
     tab set), Enter activation, Space activation, focus indicator computed while focused, and the
-    per-language accessible name are **done**. Open: the screen-reader session — Cra cannot run
-    VoiceOver — and a mid-window re-observation of the states, which stay on 4.2's record.
+    per-language accessible name are **done**.
+  - **Progress (accessibility-tree session, recorded in verification.md, second pass):** the platform
+    ARIA tree exposes `status` → `StaticText "Could not copy Go implementation"` and
+    `StaticText "Copy failed"` inside the named button, so the announcement and the state text reach
+    assistive technology — not only the DOM. `snapshot -i` omits the region because it filters to
+    actionable nodes, which is what hid it from the first read. The states were also re-observed
+    mid-window (65 / 969 / 1673 / 2277 ms).
+  - **Open (human, one step):** hearing VoiceOver speak it. No assistive-access grant exists in this
+    environment (`osascript` → `UI elements enabled` = false), so VoiceOver cannot be driven or
+    observed here. Four-step procedure in verification.md, *Remaining human step*.
   - Done when each assistive check is exercised and recorded.
   - _Boundary: Verification_
   - _Depends: 4.1_
   - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6_
 
-- [ ] 4.4 Visual and layout verification
+- [x] 4.4 Visual and layout verification
   - Check legibility in light and dark plus one further theme, a live theme switch while feedback is
     showing (the presented language must survive), and a narrow viewport where tabs and control wrap
     without clipping, overlap, or horizontal page scroll.
@@ -128,9 +136,16 @@
   - **Progress (Cra-driven Chrome E2E, recorded in verification.md):** legibility in light (5.77:1) and
     dark (6.88:1), live theme switch with the presented language surviving, 320 px viewport wrapping
     with no clipping/overlap/horizontal scroll, no header reflow, control never over the code, and the
-    surrounding prose untouched are **done**. Open: a third theme (`google`/`microsoft`/`twitter`) and
-    a human look at the captures; the "while feedback is showing" wording is bounded by the 2000 ms
-    window, which this harness cannot sample.
+    surrounding prose untouched are **done**.
+  - **Progress (second pass, recorded in verification.md):** all three further themes
+    (`google`/`microsoft`/`twitter`) measured across all three states — label contrast 5.75:1 on the
+    light-family themes and 6.97:1 on `leetcode-dark`, state accents on glyph and border only, header
+    height 61 px / slot 143.5 px / control widths 81.61–140.41 px unchanged in every theme; a theme
+    switch *while the failure notice is showing* keeps label, announcement and presented language with
+    no reload; and three captures are on disk for review. Req 3.3 mid-feedback switching was also
+    observed directly on the click and keyboard paths, which is what the 2000 ms window was blocking.
+  - **Open (human, optional):** a perceptual glance at the three captures; every listed check itself is
+    exercised.
   - Done when each visual check is exercised and recorded, with no automated runner introduced.
   - _Boundary: Verification_
   - _Depends: 4.1_
@@ -149,3 +164,7 @@
 - Automated browsers deny `navigator.clipboard.writeText` (NotAllowedError) and
   `execCommand('copy')` returns false, so a headless run reports `Copy failed` by design; success is
   verified by stubbing the adapter's write or by a real user gesture.
+- A copy can resolve *after* the reader switched language: `handleCopy` records `selectedIndex` at
+  activation and returns when it has changed. Without that guard the resolved outcome resurrects a
+  notice `selectTab` cleared and announces it under the newly presented language (the adapted
+  announcement text is derived from `activeTab`). Reproduced and re-checked in verification.md.
