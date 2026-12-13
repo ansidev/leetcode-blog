@@ -149,7 +149,12 @@ graph TB
   - Glyph by state: `clipboard`, `clipboard-check`, `clipboard-x` bodies inlined, `aria-hidden="true"`.
   - `type="button"`; no `tabindex` override, so it follows the tablist in DOM/focus order.
   - Inline size reserved for the longest label, carried by the trailing slot that holds the control so the
-    header does not reflow on state change while the control itself stays sized to its own label.
+    header does not reflow on state change. The control fills the slot (`inline-size: 100%`) rather than
+    hugging its label, so its border box is constant in every state — a box sized to its own label
+    resizes on activation (`Copy` 81.6 px → `Copied` 98.4 px → `Copy failed` 140.4 px), shifting the
+    border, focus ring and click target and leaving an assistive technology's cursor rectangle drawn
+    around the box measured before the label changed (observed with VoiceOver on the owner-reported
+    build; fixed by filling the slot).
 - **Location**: `src/components/CodeTabs.vue` (modified) — header element, template button, styles.
 
 ### Feedback state machine

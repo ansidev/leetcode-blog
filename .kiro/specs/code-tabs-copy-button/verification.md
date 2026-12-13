@@ -310,3 +310,33 @@ or observed programmatically. The one-minute procedure, on a machine with VoiceO
 
 Cleanup: the browser tab was released, the stubbed writer and `execCommand` restored, the theme
 returned to `leetcode-dark`, and the preview server on `:43230` stopped.
+
+### Follow-up fix — VoiceOver cursor rectangle desync (owner-reported)
+
+The owner's VoiceOver run passed the tab-order and announcement rows but reported the VO cursor
+border not adopting to the button after `VO+Space`. Root cause, proven on the pre-fix build with a
+held-state fixture (the built chunk's `COPY_FEEDBACK_MS` raised to 600 s so geometry could be read
+mid-state): the trailing-slot refactor (`93110a0`) moved the reserved inline size to the slot and left
+the button content-width. Measured border boxes: idle `x=1036.89 w=81.61` → copied `x=1020.09 w=98.41` —
+the box grew 16.8 px leftwards on activation, and the failure label extrapolates to 140.4 px (+58.8 px).
+`:focus-visible` still matched, so the ring was painted around a box that had resized under VO's
+already-drawn rectangle.
+
+**Fix** (`src/components/CodeTabs.vue`): the control now fills the slot (`inline-size: 100%`, slot keeps
+`min-inline-size: min(10.25em, 100%)`), so its border box is constant across states. Verified on the
+same held-state fixture after rebuilding:
+
+| state | pre-fix | post-fix |
+| ----- | ------- | -------- |
+| idle | `x=1036.89, w=81.61` | `x=975, w=143.5` |
+| copied | `x=1020.09, w=98.41` | `x=975, w=143.5` |
+| failed | (extrapolated 140.4 px) | `x=975, w=143.5` |
+
+Failure row driven through a fixture whose write resolves `failed`; screenshot shows `Copy failed`
+inside the unchanged border. At a 320 px mobile viewport the control still wraps to its own row
+(`x=134.5 w=143.5`, right edge at the header padding edge), nothing clipped, and the slot shrinks
+below its reservation on narrower viewers. `pnpm lint` and `pnpm build` both exit 0.
+
+**Retail check for the owner:** on the rebuilt page, `VO+Space` the copy button — the VO rectangle
+should now sit on the button border through `Copied` and the 2 s reset. The DOM/geometry contract
+above is closed; the spoken confirmation already passed and is unaffected by CSS.

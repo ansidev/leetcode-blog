@@ -355,35 +355,37 @@ function handleKeydown(event: KeyboardEvent, index: number) {
 
 /*
  * Trailing slot; margin-left pushes it to the end without absolute
- * positioning, so the control can never sit over the code panel. The slot, not
- * the control, carries the reserved inline size: "Copy failed" needs 140.41 px
- * including the state border against the control's 14 px font, so 10.25em
- * (143.5 px) reserves it with headroom and a state change swaps the label
- * without moving the tabs. Reserving in the slot rather than in the control
- * keeps that headroom outside the control's border -- it reads as header space
- * instead of as padding after a short label, and the control stays sized to
- * what it says. The min() lets a viewer narrower than that reservation shrink
- * the slot instead of pushing it past the header, and flex-end keeps the
- * control on the header's trailing edge while it grows leftwards into it.
+ * positioning, so the control can never sit over the code panel. The slot owns
+ * the reserved inline size: "Copy failed" needs 140.41 px including the state
+ * border against the control's 14 px font, so 10.25em (143.5 px) reserves it
+ * with headroom. The min() lets a viewer narrower than that reservation shrink
+ * the slot instead of pushing it past the header.
  */
 .code-tabs__copy-slot {
   display: flex;
   flex: none;
-  justify-content: flex-end;
   /* The control's font, so the em-based reservation below stays in its scale. */
   font-size: 0.875rem;
   margin-left: auto;
   min-inline-size: min(10.25em, 100%);
 }
 
-/* Sized to its own content; box-sizing keeps the state border inside it. */
+/*
+ * The control fills the slot rather than hugging its label, so its BORDER BOX
+ * stays the same size in every state. A box sized to its own label changes when
+ * "Copy" becomes "Copied" (81.6 px -> 98.4 px) or "Copy failed" (140.4 px): the
+ * border, the focus ring and the click target all shift under the pointer on
+ * every activation, and an assistive technology's cursor rectangle is left
+ * drawn around the box it measured before the label changed. box-sizing keeps
+ * the state border inside the slot's reserved width.
+ */
 .code-tabs__copy {
   display: inline-flex;
   flex: none;
   align-items: center;
   gap: 0.375rem;
   box-sizing: border-box;
-  max-inline-size: 100%;
+  inline-size: 100%;
   min-height: 44px;
   padding: 0.5rem 0.75rem;
   border: 1px solid color-mix(in srgb, var(--color-style-primary-text) 16%, transparent);
