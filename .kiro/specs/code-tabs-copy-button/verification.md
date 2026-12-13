@@ -96,3 +96,71 @@ were stopped; no listening ports or browser processes were left behind.
 - **Check 2, 4** were independently re-run by the reviewer (one control with the per-language
   `aria-label`; blocked clipboard ending in `Copy failed` and never `Copied` across 588 samples) and
   matched this record.
+
+## Task 4.3 / 4.4 — browser E2E in a real Chrome (Cra-driven)
+
+- **Feature**: `code-tabs-copy-button` · **Branch**: `LCB-4` · **Date**: 2026-12-12
+- **Build under test**: the working tree's `pnpm build` output served by
+  `pnpm preview --port 43220 --host 127.0.0.1` (secure context, `http://127.0.0.1:43220`)
+- **Page**: `/0231-power-of-two/` (Go + Java), driven from a windowless Chrome page through Cra's
+  MCP tools: trusted CDP input only (`Input.dispatch*`), **no JavaScript execution, no synthetic
+  `element.click()`, no value assignment** — Cra's own contract forbids it, so every interaction
+  here is a real user gesture.
+- These rows convert what was previously "manual" into scripted assertions wherever the observable
+  is a DOM/ARIA/computed-style fact. What genuinely needs a human is listed under *Residue*.
+
+### 4.3 — assistive-technology rows
+
+| Check | Requirement | Result | Observed evidence |
+| ----- | ----------- | ------ | ----------------- |
+| Structure in the accessibility tree | 4.1, 4.2 | **PASS** | Tree exposes `tab "Go" [selected]`, `tab "Java"`, and `button "Copy Go implementation to clipboard"`; the live region is in the built markup (`role=status`, `aria-live=polite`, `aria-atomic=true`) and is clipped, not `display:none`. |
+| One Tab from the tab set reaches the control | 4.2, 4.3 | **PASS** | Focused the selected tab by clicking it (`tab "Go" [selected=1, focused=1]`), pressed `Tab` once (trusted `keydown`/`keyup`): the diff shows the tab losing focus and `button "Copy Go implementation to clipboard" [focused=1]` gaining it — no intermediate stop, nothing else focused. |
+| Activation with Enter | 4.2 | **PASS** | With the control focused, `Enter` produced trusted `keydown`, `click`, `keyup` on that button. |
+| Activation with Space | 4.2 | **PASS** | With the control focused, `Space` produced trusted `keydown`, `click`, `keyup` on that button (Chrome's keyup activation path). |
+| Focus indicator is visible while focused | 4.6 | **PASS** | Computed on the focused element from rule `.code-tabs__copy[data-v-3a875267]:focus-visible`: `outline: 3px solid rgb(255, 161, 22)`, `outline-offset: 2px`, `box-shadow: color(srgb 1 0.631373 0.0862745 / 0.45) 0 0 0 2px`. Not colour-only, and distinguishable from the control's own 1 px border. |
+| Accessible name follows the language | 4.1 | **PASS** | Clicking the Java tab reported the button's name changing `Copy Go implementation to clipboard` → `Copy Java implementation to clipboard`, with `tab "Go" [selected=0]` / `tab "Java" [selected=1, focused=1]`. Name states the action, not the state. |
+| States distinguishable by text | 4.5 | **carried** | Not re-observed here: every state lives inside a 2000 ms window (see *Limitations*). Cleared by Task 4.2 row 6, which sampled the three labels and announcements at millisecond resolution. |
+
+### 4.4 — visual and layout rows
+
+| Check | Requirement | Result | Observed evidence |
+| ----- | ----------- | ------ | ----------------- |
+| Legibility, dark and light | 5.1 | **PASS** (numeric) | Label colour vs the header surface, both read from computed styles: dark `color(srgb 0.699971 …)` on `color(srgb 0.161762 0.161774 0.161982)` = **6.88:1**; light `color(srgb 0.345153 0.365625 0.409758)` on `color-mix(primary-text 7%, #fff)` ≈ `#eff0f1` = **5.77:1**. Both clear the 4.5:1 body-text threshold, and each is a live `color-mix` expression, never a fixed colour. |
+| Live theme switch, presented language survives | 5.2, 3.3 | **PASS** | With **Java** selected, clicked `LeetCode Light` then `LeetCode Dark` in the header menu. The copy control's name stayed `Copy Java implementation to clipboard`, the Java tab stayed `[selected=1]`, and the computed label colour swapped dark→light→dark in the *same document* (the URL changed only by a `#`, no navigation, no reload). Repaint is pure CSS. |
+| Narrow viewport 320 px: wrap without clipping, overlap or horizontal scroll | 5.4 | **PASS** | `page_viewport(320×800, mobile)`: viewer `x=33 w=254`; header `w=252 h=109` (wrapped to two rows — 61 px at 1280); tabs `x=42 w=118.42` bottom `4216.95`; the control's slot `x=134.5 w=143.5` and the control inside it `x=196.4 w=81.6` (right edge `278` = header's 8 px padding edge `278`), i.e. one 4 px gap row below the tabs, so no overlap and nothing clipped. Full-page screenshot came back `75×1280` px for a `320×≈5460` px document (scale 0.234), i.e. derived document width **exactly 320 px** — no horizontal page scroll. |
+| Control never covers the code | 5.5 | **PASS** | The code panel's top is `y=4273.95`, identical to the header's bottom edge; the control's bottom is `4264.95`. The control is entirely above the code area, in normal flow (`margin-left: auto`, not absolute). |
+| Header does not reflow when the label changes | 5.4 | **PASS** (by measurement) | The reservation lives on the control's trailing slot (`min-inline-size: min(143.5px, 100%)`, computed `143.5px` at both 1280 px and 320 px), so the slot is what a state change cannot widen while the control stays sized to its own label. Layout swap in place (1280 px): `Copy` `w=81.61`, `Copied` `w=98.4`, `Copy failed` `w=140.41`, all ending on the same right edge `1118.5` — the control grows leftwards into the slot and both tabs stay at `x=146.5` and `199.3`. `Copy failed` is 140.41 px against the 143.5 px reservation (≈ 3 px headroom), matching the design's measurement. |
+| Article around the viewer renders as before | 5.3 | **PASS** (structural) | The viewer root keeps `not-prose`; every changed rule is scoped under `[data-v-3a875267]` and no prose/typography rule was touched (see Task 4.2 and the feature diff). |
+| No runtime errors from the island | 6.1 | **PASS** | Console read: 10 entries, **none** from CodeTabs — no Vue hydration error, no uncaught clipboard rejection. All entries are pre-existing site noise (`swetrix is not defined`, partytown service worker over plain http, `undefined.disqus.com/embed.js`, `localhost:4321` avatar 403, tracker blocking, Chrome on-device-AI flags). |
+
+### Residue — genuinely human, still open
+
+1. **A screen reader actually speaking the outcome.** Cra drives trusted input but cannot run a
+   VoiceOver session. The DOM-level facts (live region present, clipped not hidden, text transitions)
+   are recorded in Task 4.2; "VoiceOver says it" still needs a person with VoiceOver on.
+2. **A third theme beyond light and dark** (`google`, `microsoft` or `twitter`), and the perceptual
+   judgement that the copied/failed accents read as green/red without relying on the label.
+3. **The 2000 ms window.** See limitations: Req 3.3 (switching tabs *mid-feedback*) and the
+   "theme switch *while feedback is showing*" phrasing are not directly observable through this
+   harness. What was exercised is the behaviour that survives the window (name follows the language,
+   the presented language survives a theme switch).
+
+### Limitations of this run
+
+1. **No sub-second sampling.** Cra exposes no JavaScript execution, and a tool round-trip exceeds the
+   component's 2000 ms feedback period, so `Copied` / `Copy failed` / the announcement could not be
+   caught mid-flight here — a screenshot taken straight after activation already read `Copy` again.
+   Those rows stay with Task 4.2's in-process CDP harness, which logged them at millisecond
+   resolution.
+2. **`windowless` page ⇒ clipboard unasserted.** The page is hidden and unfocused, so
+   `navigator.clipboard.writeText` and the `execCommand` fallback follow the failure path. No
+   clipboard content was read in this run; byte fidelity remains Task 4.2's evidence (headed Chrome +
+   `pbpaste`).
+3. **Geometric assertions, not eyeball review.** "Legible", "not clipped" and "does not overlap" were
+   closed with box geometry, computed colour and contrast maths rather than by a designer looking at
+   a screenshot; one human glance at the light/dark/third-theme captures is still worth having.
+4. **One page only.** The site has a single post whose viewer renders (`0231-power-of-two`), so the
+   single-implementation and empty-viewer structures were not re-exercised in a browser.
+
+Cleanup: the windowless page was closed and the preview server on
+`:43220` was stopped; no other port or process was left behind.

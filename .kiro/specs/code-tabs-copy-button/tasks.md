@@ -110,6 +110,10 @@
     visibility of the focus indicator; then check with a screen reader that the control's name states
     the action and language, that the outcome is announced without focus moving, and that the states
     are distinguishable by text.
+  - **Progress (Cra-driven Chrome E2E, recorded in verification.md):** keyboard path (one Tab from the
+    tab set), Enter activation, Space activation, focus indicator computed while focused, and the
+    per-language accessible name are **done**. Open: the screen-reader session — Cra cannot run
+    VoiceOver — and a mid-window re-observation of the states, which stay on 4.2's record.
   - Done when each assistive check is exercised and recorded.
   - _Boundary: Verification_
   - _Depends: 4.1_
@@ -121,6 +125,12 @@
     without clipping, overlap, or horizontal page scroll.
   - Check that the header does not reflow when the label changes, that the control never covers the
     code, and that the article around the viewer renders as before.
+  - **Progress (Cra-driven Chrome E2E, recorded in verification.md):** legibility in light (5.77:1) and
+    dark (6.88:1), live theme switch with the presented language surviving, 320 px viewport wrapping
+    with no clipping/overlap/horizontal scroll, no header reflow, control never over the code, and the
+    surrounding prose untouched are **done**. Open: a third theme (`google`/`microsoft`/`twitter`) and
+    a human look at the captures; the "while feedback is showing" wording is bounded by the 2000 ms
+    window, which this harness cannot sample.
   - Done when each visual check is exercised and recorded, with no automated runner introduced.
   - _Boundary: Verification_
   - _Depends: 4.1_

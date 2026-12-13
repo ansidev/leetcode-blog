@@ -148,7 +148,8 @@ graph TB
   - Visible label by state: `Copy` (idle), `Copied` (copied), `Copy failed` (failed).
   - Glyph by state: `clipboard`, `clipboard-check`, `clipboard-x` bodies inlined, `aria-hidden="true"`.
   - `type="button"`; no `tabindex` override, so it follows the tablist in DOM/focus order.
-  - Minimum inline size reserved for the longest label so the header does not reflow on state change.
+  - Inline size reserved for the longest label, carried by the trailing slot that holds the control so the
+    header does not reflow on state change while the control itself stays sized to its own label.
 - **Location**: `src/components/CodeTabs.vue` (modified) — header element, template button, styles.
 
 ### Feedback state machine

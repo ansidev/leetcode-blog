@@ -180,51 +180,53 @@ function handleKeydown(event: KeyboardEvent, index: number) {
         must not enter this island bundle. The label text, not the glyph colour,
         carries the outcome (Requirements 3.2, 4.5).
       -->
-      <button
-        type="button"
-        :aria-label="copyLabel"
-        class="code-tabs__copy"
-        :class="`code-tabs__copy--${copyStatus}`"
-        @click="handleCopy"
-      >
-        <svg
-          v-if="copyStatus === 'idle'"
-          viewBox="0 0 16 16"
-          fill="currentColor"
-          aria-hidden="true"
-          focusable="false"
-          class="code-tabs__copy-icon"
+      <span class="code-tabs__copy-slot">
+        <button
+          type="button"
+          :aria-label="copyLabel"
+          class="code-tabs__copy"
+          :class="`code-tabs__copy--${copyStatus}`"
+          @click="handleCopy"
         >
-          <g fill="currentColor"><path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1z" /><path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0z" /></g>
-        </svg>
-        <svg
-          v-else-if="copyStatus === 'copied'"
-          viewBox="0 0 16 16"
-          fill="currentColor"
-          aria-hidden="true"
-          focusable="false"
-          class="code-tabs__copy-icon"
-        >
-          <g fill="currentColor"><path
-            fill-rule="evenodd"
-            d="M10.854 7.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 9.793l2.646-2.647a.5.5 0 0 1 .708 0"
-          /><path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1z" /><path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0z" /></g>
-        </svg>
-        <svg
-          v-else
-          viewBox="0 0 16 16"
-          fill="currentColor"
-          aria-hidden="true"
-          focusable="false"
-          class="code-tabs__copy-icon"
-        >
-          <g fill="currentColor"><path
-            fill-rule="evenodd"
-            d="M6.146 7.146a.5.5 0 0 1 .708 0L8 8.293l1.146-1.147a.5.5 0 1 1 .708.708L8.707 9l1.147 1.146a.5.5 0 0 1-.708.708L8 9.707l-1.146 1.147a.5.5 0 0 1-.708-.708L7.293 9L6.146 7.854a.5.5 0 0 1 0-.708"
-          /><path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1z" /><path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0z" /></g>
-        </svg>
-        <span class="code-tabs__copy-label">{{ copyVisibleLabel }}</span>
-      </button>
+          <svg
+            v-if="copyStatus === 'idle'"
+            viewBox="0 0 16 16"
+            fill="currentColor"
+            aria-hidden="true"
+            focusable="false"
+            class="code-tabs__copy-icon"
+          >
+            <g fill="currentColor"><path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1z" /><path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0z" /></g>
+          </svg>
+          <svg
+            v-else-if="copyStatus === 'copied'"
+            viewBox="0 0 16 16"
+            fill="currentColor"
+            aria-hidden="true"
+            focusable="false"
+            class="code-tabs__copy-icon"
+          >
+            <g fill="currentColor"><path
+              fill-rule="evenodd"
+              d="M10.854 7.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 9.793l2.646-2.647a.5.5 0 0 1 .708 0"
+            /><path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1z" /><path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0z" /></g>
+          </svg>
+          <svg
+            v-else
+            viewBox="0 0 16 16"
+            fill="currentColor"
+            aria-hidden="true"
+            focusable="false"
+            class="code-tabs__copy-icon"
+          >
+            <g fill="currentColor"><path
+              fill-rule="evenodd"
+              d="M6.146 7.146a.5.5 0 0 1 .708 0L8 8.293l1.146-1.147a.5.5 0 1 1 .708.708L8.707 9l1.147 1.146a.5.5 0 0 1-.708.708L8 9.707l-1.146 1.147a.5.5 0 0 1-.708-.708L7.293 9L6.146 7.854a.5.5 0 0 1 0-.708"
+            /><path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1z" /><path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0z" /></g>
+          </svg>
+          <span class="code-tabs__copy-label">{{ copyVisibleLabel }}</span>
+        </button>
+      </span>
     </div>
 
     <!--
@@ -345,26 +347,37 @@ function handleKeydown(event: KeyboardEvent, index: number) {
 }
 
 /*
- * Trailing control; margin-left pushes it to the end without absolute
- * positioning, so it can never sit over the code panel.
- *
- * The inline size is reserved for the longest label: "Copy failed" needs
- * 140.41 px including the state border against this control's 14 px font, so
- * 10.25em (143.5 px) reserves it with headroom and a state change swaps the
- * text without resizing the control -- the header does not reflow. The min()
- * lets a viewer narrower than that reservation shrink the control instead of
- * pushing it past the header. box-sizing keeps the state border inside the
- * reserved size.
+ * Trailing slot; margin-left pushes it to the end without absolute
+ * positioning, so the control can never sit over the code panel. The slot, not
+ * the control, carries the reserved inline size: "Copy failed" needs 140.41 px
+ * including the state border against the control's 14 px font, so 10.25em
+ * (143.5 px) reserves it with headroom and a state change swaps the label
+ * without moving the tabs. Reserving in the slot rather than in the control
+ * keeps that headroom outside the control's border -- it reads as header space
+ * instead of as padding after a short label, and the control stays sized to
+ * what it says. The min() lets a viewer narrower than that reservation shrink
+ * the slot instead of pushing it past the header, and flex-end keeps the
+ * control on the header's trailing edge while it grows leftwards into it.
  */
+.code-tabs__copy-slot {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  /* The control's font, so the em-based reservation below stays in its scale. */
+  font-size: 0.875rem;
+  margin-left: auto;
+  min-inline-size: min(10.25em, 100%);
+}
+
+/* Sized to its own content; box-sizing keeps the state border inside it. */
 .code-tabs__copy {
   display: inline-flex;
   flex: none;
   align-items: center;
   gap: 0.375rem;
   box-sizing: border-box;
-  min-inline-size: min(10.25em, 100%);
+  max-inline-size: 100%;
   min-height: 44px;
-  margin-left: auto;
   padding: 0.5rem 0.75rem;
   border: 1px solid color-mix(in srgb, var(--color-style-primary-text) 16%, transparent);
   border-radius: 0.5rem;
