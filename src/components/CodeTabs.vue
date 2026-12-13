@@ -387,6 +387,7 @@ function handleKeydown(event: KeyboardEvent, index: number) {
   display: inline-flex;
   flex: none;
   align-items: center;
+  justify-content: center;
   gap: 0.375rem;
   box-sizing: border-box;
   inline-size: 100%;
