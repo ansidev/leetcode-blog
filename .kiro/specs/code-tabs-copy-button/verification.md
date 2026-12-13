@@ -359,3 +359,24 @@ At a 320 px mobile viewport the failed control measures `x=137.59 w=140.41`, rig
 the header padding edge on its own wrapped row, nothing clipped (screenshot). Idle -> copied — the
 transition behind the VoiceOver rectangle report — keeps a constant border box; only the transient
 failure state is wider than the reservation. `pnpm lint` and `pnpm build` both exit 0.
+
+## Human VoiceOver confirmation — task 4.3 closed (owner-reported, final build)
+
+- **Date:** 2026-12-13 · **Build:** final tree (`build` and `preview` on `:43230`, page HTTP 200),
+  after the fill-slot, Copied-sized reservation, and centering fixes.
+- **Procedure:** the one-minute procedure from *Remaining human step* above, run by the owner with
+  VoiceOver (`⌘F5`) on the served page, for both presented languages.
+- **Result, Go:** heard the control's name correct (*"Copy Go implementation to clipboard"*),
+  then the spoken outcome **"Copied Go implementation"**; the VO rectangle stayed on the button,
+  and focus stayed on the control.
+- **Result, Java:** heard **"Copied Java implementation"** with the name correct
+  (*"Copy Java implementation to clipboard"*).
+- **Retail re-check (rectangle-desync fix):** PASS on the Go run — the owner reported the VO
+  rectangle stayed on the button after activation, the observation the geometry contract could
+  not make on its own. (The Java report covered the heard outcome and name.)
+
+This closes Residue item 1 and the *Remaining human step*: the Req 4.4 announcement is now
+directly observed by hearing, not inferred from the accessibility tree, and task 4.3 is complete.
+Residue item 2 (a human glance at the third-theme captures for accent perception) was not
+performed and is not blocking: colour is never the sole carrier of outcome (Reqs 3.2, 4.5), and
+all theme/contrast rows are closed numerically above.

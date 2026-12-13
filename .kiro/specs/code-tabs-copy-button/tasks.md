@@ -30,7 +30,7 @@
   - _Boundary: Clipboard writer_
   - _Requirements: 1.2, 1.4, 2.1, 2.2, 2.3, 2.4_
 
-- [ ] 3. Add the copy control to the tab header
+- [x] 3. Add the copy control to the tab header
 - [x] 3.1 (P) Add the control and its accessible naming
   - Restructure the viewer's header into a wrapper that holds the tab set and a trailing copy
     button, moving the existing header layout and spacing rules onto that wrapper with no visual
@@ -82,7 +82,7 @@
   - _Depends: 3.2_
   - _Requirements: 4.5, 4.6, 5.1, 5.2, 5.3, 5.4, 5.5_
 
-- [ ] 4. Verification
+- [x] 4. Verification
 - [x] 4.1 Static gates and production build
   - Run the lint gate, the type-check gate, and the production build; confirm the dependency manifest
     is unchanged by the feature.
@@ -105,7 +105,7 @@
   - _Depends: 4.1_
   - _Requirements: 1.2, 1.3, 1.5, 2.1, 2.2, 2.3, 2.4, 3.2, 3.4_
 
-- [ ] 4.3 Assistive-technology verification
+- [x] 4.3 Assistive-technology verification
   - Check the keyboard path from the tab set to the control, activation with Enter and Space, and the
     visibility of the focus indicator; then check with a screen reader that the control's name states
     the action and language, that the outcome is announced without focus moving, and that the states
@@ -119,9 +119,11 @@
     assistive technology — not only the DOM. `snapshot -i` omits the region because it filters to
     actionable nodes, which is what hid it from the first read. The states were also re-observed
     mid-window (65 / 969 / 1673 / 2277 ms).
-  - **Open (human, one step):** hearing VoiceOver speak it. No assistive-access grant exists in this
-    environment (`osascript` → `UI elements enabled` = false), so VoiceOver cannot be driven or
-    observed here. Four-step procedure in verification.md, *Remaining human step*.
+  - **Closed (human, 2026-12-13):** the owner ran VoiceOver on the final build and confirmed, for Go,
+    the spoken control name, the spoken `Copied Go implementation` outcome, focus staying on the
+    control, and the VO rectangle staying on the button (retail re-check for the rectangle-desync
+    fix); for Java, the spoken name and `Copied Java implementation`. Recorded under *Human
+    VoiceOver confirmation* in verification.md.
   - Done when each assistive check is exercised and recorded.
   - _Boundary: Verification_
   - _Depends: 4.1_
