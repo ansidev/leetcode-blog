@@ -1,0 +1,96 @@
+---
+title: "1. Two Sum"
+slug: "0001-two-sum"
+keywords:
+- "two"
+- "sum"
+author: "ansidev"
+pubDate: "2026-12-22T11:31:15+07:00"
+difficulty: "Easy"
+tags:
+- "Array"
+- "Hash Table"
+---
+
+import CodeTabs from '@/components/post/CodeTabs.astro'
+
+## Problem
+
+Given an array of integers `nums` and an integer `target`, return indices of the two numbers such that they add up to `target`.
+
+You may assume that each input would have **exactly one solution**, and you may not use the same element twice.
+
+You can return the answer in any order.
+
+**Example 1:**
+
+```
+Input: nums = [2,7,11,15], target = 9
+Output: [0,1]
+Explanation: Because nums[0] + nums[1] == 9, we return [0, 1].
+```
+
+**Example 2:**
+
+```
+Input: nums = [3,2,4], target = 6
+Output: [1,2]
+```
+
+**Example 3:**
+
+```
+Input: nums = [3,3], target = 6
+Output: [0,1]
+```
+
+**Constraints:**
+
+- <code>2 &#x3C;= nums.length &#x3C;= 10<sup>4</sup></code>
+- <code>-10<sup>9</sup> &#x3C;= nums[i] &#x3C;= 10<sup>9</sup></code>
+- <code>-10<sup>9</sup> &#x3C;= target &#x3C;= 10<sup>9</sup></code>
+- **Only one valid answer exists.**
+
+**Follow-up:** Can you come up with an algorithm that is less than <code>O(n<sup>2</sup>)</code> time complexity?
+
+## Analysis
+
+For the element `nums[i]` to be part of the answer, the array must also contain its complement, `target - nums[i]`. If that complement exists, the only thing left to find is its index.
+
+That observation points to a hash table: store each number we have already seen together with its index, so the complement can be looked up in constant time instead of scanning the array again.
+
+As we traverse `nums`:
+  - For each number `nums[i]`, calculate its complement: `x = target - nums[i]`.
+  - Then:
+    - If `x` exists in the hash table, we have already seen it. Since that gives us the answer, return the stored index of `x` and the current index `i`.
+    - Otherwise, store `nums[i]` with its index in the hash table and move on.
+
+## Approaches
+
+### Approach 1
+
+#### Approach
+
+Technique: Hash Table (one-pass).
+
+1. Create an empty hash table `seen` that maps each number we have visited to its index.
+2. Traverse `nums` from left to right. At index `i`:
+   - Compute the complement `x = target - nums[i]`.
+   - Check whether `x` already exists in `seen`:
+     - If it does, we have seen `x` at some earlier index, so return `[seen[x], i]`.
+     - Otherwise, insert `nums[i]` into `seen` with value `i` and continue.
+3. Since the problem guarantees that exactly one solution exists, the loop always returns before it ends.
+
+Note: we look up the complement **before** inserting the current number, so an element is never paired with itself. Duplicate values are handled naturally, because the second occurrence finds the first one in `seen`.
+
+#### Solutions
+
+<CodeTabs identifier="0001-two-sum" />
+
+#### Complexity
+
+Each element is visited once, and every lookup and insertion on the hash table is constant time on average, so the whole algorithm runs in `O(n)` time and uses `O(n)` extra space.
+
+## References
+
+- https://leetcode.com/problems/two-sum
